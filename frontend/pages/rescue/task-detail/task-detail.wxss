@@ -1,0 +1,278 @@
+/* pages/rescue/task-detail/task-detail.wxss */
+.container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 头部 */
+.header {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  background: white;
+  border-bottom: 1rpx solid #eee;
+  position: relative;
+}
+
+.header-back {
+  display: flex;
+  align-items: center;
+  color: #007AFF;
+  position: absolute;
+  left: 30rpx;
+}
+
+.back-icon {
+  margin-right: 10rpx;
+  font-size: 32rpx;
+}
+
+.back-text {
+  font-size: 28rpx;
+}
+
+.header-title {
+  flex: 1;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.header-refresh {
+  position: absolute;
+  right: 30rpx;
+  color: #007AFF;
+  font-size: 28rpx;
+}
+
+/* 加载状态 */
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400rpx;
+}
+
+.loading-content {
+  color: #999;
+  font-size: 28rpx;
+}
+
+/* 模拟数据提示 */
+.mock-notice {
+  background: #FFF3CD;
+  color: #856404;
+  padding: 20rpx;
+  border-radius: 10rpx;
+  margin: 20rpx 0;
+  font-size: 24rpx;
+  text-align: center;
+}
+
+/* 内容区域 */
+.content {
+  height: calc(100vh - 100rpx);
+  padding: 20rpx;
+}
+
+.task-container {
+  padding-bottom: 40rpx;
+}
+
+/* 状态卡片 */
+.status-card {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.status-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.status-tag {
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  font-weight: bold;
+  background-color: rgba(255, 255, 255, 0.8);
+}
+
+.task-id {
+  color: #999;
+  font-size: 24rpx;
+}
+
+.task-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 30rpx;
+  line-height: 1.4;
+}
+
+.task-info {
+  background: #f8f9fa;
+  border-radius: 15rpx;
+  padding: 20rpx;
+}
+
+.info-row {
+  display: flex;
+  padding: 15rpx 0;
+  border-bottom: 1rpx solid #eee;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  width: 200rpx;
+  color: #666;
+  font-size: 26rpx;
+  flex-shrink: 0;
+}
+
+.info-value {
+  flex: 1;
+  color: #333;
+  font-size: 26rpx;
+  text-align: left;
+}
+
+/* 段落样式 */
+.section {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+  padding-bottom: 10rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.section-content {
+  font-size: 28rpx;
+  line-height: 1.6;
+  color: #333;
+}
+
+/* 照片区域 */
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15rpx;
+  margin-top: 15rpx;
+}
+
+.photo-item {
+  width: calc(33.333% - 10rpx);
+  height: 200rpx;
+  border-radius: 10rpx;
+  overflow: hidden;
+}
+
+.photo-item image {
+  width: 100%;
+  height: 100%;
+}
+
+/* 调试信息 */
+.debug-section {
+  background: #F8F9FA;
+  border: 1rpx dashed #6C757D;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.debug-content {
+  font-size: 24rpx;
+  line-height: 1.8;
+  color: #6C757D;
+}
+
+/* 按钮 */
+.actions {
+  display: flex;
+  gap: 20rpx;
+  margin: 30rpx 0;
+}
+
+.btn {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  border: none;
+  color: white;
+}
+
+.start-btn {
+  background: linear-gradient(135deg, #2196F3, #1976D2);
+}
+
+.complete-btn {
+  background: linear-gradient(135deg, #4CAF50, #388E3C);
+}
+
+/* 空状态 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 400rpx;
+}
+
+.empty-text {
+  color: #999;
+  font-size: 32rpx;
+  margin-bottom: 30rpx;
+}
+
+.empty-tips {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: #666;
+  font-size: 26rpx;
+  line-height: 1.8;
+  margin-bottom: 40rpx;
+  padding: 0 40rpx;
+}
+
+.back-btn, .refresh-btn {
+  width: 200rpx;
+  height: 70rpx;
+  line-height: 70rpx;
+  border-radius: 35rpx;
+  font-size: 28rpx;
+  margin: 10rpx 0;
+}
+
+.back-btn {
+  background: #6C757D;
+  color: white;
+}
+
+.refresh-btn {
+  background: #007AFF;
+  color: white;
+}

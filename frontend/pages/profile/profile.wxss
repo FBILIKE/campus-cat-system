@@ -1,0 +1,419 @@
+/* pages/profile/profile.wxss - 完整修改版 */
+.page-container {
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+/* 导航栏 */
+.navbar {
+  background: white;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30rpx;
+  border-bottom: 1rpx solid #eee;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.nav-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.nav-right {
+  font-size: 40rpx;
+  padding: 10rpx;
+}
+
+/* 内容区域 */
+.content-container {
+  position: fixed;
+  top: 88rpx;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #f5f5f5;
+  padding-bottom: 40rpx;
+  overflow-y: auto;
+}
+
+/* 🔥 修改：用户信息区域 - JSON头像格式 */
+.user-section {
+  background: white;
+  margin: 20rpx;
+  padding: 40rpx 30rpx;
+  border-radius: 15rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 头像容器 */
+.user-avatar-container {
+  position: relative;
+  margin-right: 30rpx;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 60rpx;
+  overflow: hidden;
+  border: 3rpx solid #f0f0f0;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.08);
+}
+
+/* 头像swiper轮播 */
+.avatar-swiper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.avatar-swiper-item {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-avatar {
+  width: 100%;
+  height: 100%;
+  background-color: #f0f0f0;
+  object-fit: cover;
+}
+
+/* 头像指示器 */
+.avatar-indicator {
+  position: absolute;
+  bottom: 10rpx;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 10;
+}
+
+.indicator-dot {
+  width: 8rpx;
+  height: 8rpx;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  margin: 0 4rpx;
+  transition: all 0.3s ease;
+}
+
+.indicator-dot.active {
+  width: 20rpx;
+  border-radius: 4rpx;
+  background: white;
+}
+
+/* 头像数量角标 */
+.avatar-badge {
+  position: absolute;
+  top: -5rpx;
+  right: -5rpx;
+  background: #3498db;
+  color: white;
+  font-size: 20rpx;
+  font-weight: bold;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2rpx 6rpx rgba(52, 152, 219, 0.3);
+  z-index: 20;
+}
+
+/* 头像编辑提示 */
+.avatar-edit-hint {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+  color: white;
+  font-size: 22rpx;
+  text-align: center;
+  padding: 12rpx 0 8rpx;
+  opacity: 0.9;
+  transition: opacity 0.3s;
+}
+
+.avatar-edit-hint:active {
+  opacity: 1;
+}
+
+/* 用户信息 */
+.user-info {
+  flex: 1;
+}
+
+.username {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 8rpx;
+  line-height: 1.2;
+}
+
+.user-role {
+  font-size: 26rpx;
+  color: #666;
+  display: block;
+  margin-bottom: 5rpx;
+}
+
+/* 头像操作提示 */
+.avatar-tip {
+  font-size: 24rpx;
+  color: #3498db;
+  display: flex;
+  align-items: center;
+  margin-top: 4rpx;
+}
+
+.tip-icon {
+  font-size: 20rpx;
+  margin-right: 6rpx;
+}
+
+/* 编辑箭头 */
+.edit-arrow {
+  font-size: 50rpx;
+  color: #ccc;
+  margin-left: 20rpx;
+  transition: color 0.3s;
+}
+
+.user-section:active .edit-arrow {
+  color: #3498db;
+}
+
+/* 详细信息区域 */
+.details-section {
+  background: white;
+  margin: 20rpx;
+  padding: 30rpx;
+  border-radius: 15rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
+  margin-bottom: 20rpx;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+}
+
+.detail-icon {
+  font-size: 40rpx;
+  margin-right: 25rpx;
+  min-width: 40rpx;
+  text-align: center;
+  color: #3498db;
+}
+
+.detail-content {
+  flex: 1;
+}
+
+.detail-label {
+  font-size: 26rpx;
+  color: #999;
+  display: block;
+  margin-bottom: 5rpx;
+}
+
+.detail-value {
+  font-size: 28rpx;
+  color: #333;
+  display: block;
+}
+
+/* 系统功能区域 */
+.system-section {
+  background: white;
+  margin: 20rpx;
+  border-radius: 15rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
+  overflow: hidden;
+}
+
+.system-item {
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+  position: relative;
+  transition: background 0.2s;
+}
+
+.system-item:active {
+  background: #f8f9fa;
+}
+
+.system-item:last-child {
+  border-bottom: none;
+}
+
+.system-icon {
+  font-size: 36rpx;
+  margin-right: 25rpx;
+  width: 36rpx;
+  text-align: center;
+}
+
+/* 不同功能的图标颜色 */
+.system-icon[data-icon="favorites"] { color: #e74c3c; } /* 红色 */
+.system-icon[data-icon="adoptions"] { color: #3498db; } /* 蓝色 */
+.system-icon[data-icon="feedbacks"] { color: #2ecc71; } /* 绿色 */
+.system-icon[data-icon="rescue"] { color: #f39c12; } /* 橙色 */
+.system-icon[data-icon="review"] { color: #9b59b6; } /* 紫色 */
+.system-icon[data-icon="track"] { color: #1abc9c; } /* 青色 */
+.system-icon[data-icon="notification"] { color: #34495e; } /* 深灰 */
+.system-icon[data-icon="about"] { color: #95a5a6; } /* 浅灰 */
+
+.system-text {
+  font-size: 30rpx;
+  color: #333;
+  flex: 1;
+}
+
+.arrow {
+  font-size: 40rpx;
+  color: #ccc;
+  margin-left: 10rpx;
+}
+
+.badge {
+  background: #e74c3c;
+  color: white;
+  font-size: 22rpx;
+  font-weight: bold;
+  padding: 4rpx 12rpx;
+  border-radius: 20rpx;
+  min-width: 30rpx;
+  height: 30rpx;
+  text-align: center;
+  margin-right: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 退出登录特殊样式 */
+.system-item.logout {
+  margin-top: 20rpx;
+  border-top: 1rpx solid #f5f5f5;
+}
+
+.system-item.logout .system-icon {
+  color: #e74c3c;
+}
+
+.system-item.logout .system-text {
+  color: #e74c3c;
+  font-weight: 500;
+}
+
+/* 加载状态 */
+.loading {
+  text-align: center;
+  padding: 60rpx;
+  color: #999;
+  font-size: 28rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 6rpx solid #eee;
+  border-top-color: #3498db;
+  border-radius: 50%;
+  margin-bottom: 20rpx;
+  animation: loadingRotate 1s linear infinite;
+}
+
+@keyframes loadingRotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 错误状态 */
+.error-state {
+  text-align: center;
+  padding: 80rpx 40rpx;
+  color: #999;
+}
+
+.error-icon {
+  font-size: 80rpx;
+  color: #ddd;
+  margin-bottom: 20rpx;
+}
+
+.error-text {
+  font-size: 28rpx;
+  margin-bottom: 30rpx;
+}
+
+.retry-btn {
+  background: #3498db;
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 60rpx 40rpx;
+  color: #aaa;
+}
+
+.empty-icon {
+  font-size: 100rpx;
+  margin-bottom: 20rpx;
+  opacity: 0.3;
+}
+
+.empty-text {
+  font-size: 28rpx;
+}
+
+/* 响应式调整 */
+@media (min-width: 750px) {
+  .user-section {
+    margin: 30rpx auto;
+    max-width: 700rpx;
+  }
+  
+  .details-section,
+  .system-section {
+    margin: 30rpx auto;
+    max-width: 700rpx;
+  }
+}

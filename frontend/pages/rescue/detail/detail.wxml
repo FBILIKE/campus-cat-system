@@ -1,0 +1,313 @@
+<view class="rescue-detail-container">
+  <!-- 头部导航 -->
+  <view class="header">
+    <view class="header-left" bindtap="goBack">
+      <text class="iconfont icon-arrow-left"></text>
+      <text>返回</text>
+    </view>
+    <view class="header-title">救援详情</view>
+    <view class="header-right">
+      <text class="iconfont icon-more" bindtap="showActionSheet"></text>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{isLoading}}">
+    <view class="loading-spinner"></view>
+    <text>加载中...</text>
+  </view>
+
+  <!-- 内容区域 -->
+  <scroll-view 
+    class="content" 
+    scroll-y 
+    enable-back-to-top 
+    wx:if="{{!isLoading && rescueData}}"
+    refresher-enabled="{{true}}"
+    bindrefresherrefresh="onRefresh"
+    refresher-triggered="{{refreshing}}"
+  >
+    <!-- 基本信息卡片 -->
+    <view class="card basic-info">
+      <view class="card-header">
+        <view class="card-title">基本信息</view>
+        <view class="status-badge status-{{rescueData.status}}">
+          {{statusText[rescueData.status]}}
+        </view>
+      </view>
+      
+      <view class="info-row">
+        <view class="info-label">猫咪名称</view>
+        <view class="info-value">{{rescueData.cat_name || '未命名'}}</view>
+      </view>
+      
+      <view class="info-row">
+        <view class="info-label">发现地点</view>
+        <view class="info-value">{{rescueData.location}}</view>
+        <view class="iconfont icon-location" bindtap="openLocation"></view>
+      </view>
+      
+      <view class="info-row">
+        <view class="info-label">紧急程度</view>
+        <view class="info-value urgency-{{rescueData.urgency_level}}">
+          <text class="urgency-dot"></text>
+          {{urgencyText[rescueData.urgency_level]}}
+        </view>
+      </view>
+      
+      <view class="info-row">
+        <view class="info-label">申请时间</view>
+        <view class="info-value">{{formatTime(rescueData.created_at)}}</view>
+      </view>
+      
+      <view class="info-row">
+        <view class="info-label">最后更新</view>
+        <view class="info-value">{{formatTime(rescueData.updated_at)}}</view>
+      </view>
+    </view>
+
+    <!-- 猫咪情况卡片 -->
+    <view class="card situation-info">
+      <view class="card-header">
+        <view class="card-title">猫咪情况描述</view>
+      </view>
+      <view class="situation-content">
+        {{rescueData.situation || '未提供详细描述'}}
+      </view>
+      
+      <view class="info-row" wx:if="{{rescueData.cat_description}}">
+        <view class="info-label">猫咪特征</view>
+        <view class="info-value">{{rescueData.cat_description}}</view>
+      </view>
+    </view>
+
+    <!-- 图片展示 -->
+    <view class="card photos-card" wx:if="{{rescueData.photos && rescueData.photos.length > 0}}">
+      <view class="card-header">
+        <view class="card-title">相关照片</view>
+        <view class="photo-count">{{rescueData.photos.length}}张</view>
+      </view>
+      <scroll-view class="photos-container" scroll-x>
+        <block wx:for="{{rescueData.photos}}" wx:key="index">
+          <view class="photo-item" bindtap="previewImage" data-index="{{index}}">
+            <image class="photo" src="{{item}}" mode="aspectFill" lazy-load></image>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+
+    <!-- 申请人信息 -->
+    <view class="card applicant-info">
+      <view class="card-header">
+        <view class="card-title">申请人信息</view>
+      </view>
+      <view class="applicant-content">
+        <image class="applicant-avatar" src="{{rescueData.applicant && rescueData.applicant.avatar_url || '/images/default-avatar.png'}}"></image>
+        <view class="applicant-details">
+          <view class="applicant-name">{{rescueData.applicant && rescueData.applicant.real_name || '未知用户'}}</view>
+          <view class="applicant-role">{{roleText[rescueData.applicant && rescueData.applicant.role] || ''}}</view>
+          <view class="applicant-contact" wx:if="{{rescueData.applicant && rescueData.applicant.phone}}">
+            <text class="iconfont icon-phone"></text>
+            {{rescueData.applicant.phone}}
+          </view>
+        </view>
+        <button 
+          class="contact-btn" 
+          size="mini" 
+          wx:if="{{rescueData.applicant && rescueData.applicant.phone && userInfo && userInfo.role !== 'student'}}"
+          bindtap="contactApplicant"
+        >
+          联系
+        </button>
+      </view>
+    </view>
+
+    <!-- 处理进度卡片 -->
+    <view class="card progress-card" wx:if="{{rescueData.status !== 'pending'}}">
+      <view class="card-header">
+        <view class="card-title">处理进度</view>
+      </view>
+      
+      <!-- 处理时间线 -->
+      <view class="timeline">
+        <view class="timeline-item {{index === 0 ? 'active' : ''}}" 
+              wx:for="{{timelineData}}" wx:key="index">
+          <view class="timeline-dot"></view>
+          <view class="timeline-line" wx:if="{{index < timelineData.length - 1}}"></view>
+          <view class="timeline-content">
+            <view class="timeline-title">{{item.title}}</view>
+            <view class="timeline-time">{{item.time}}</view>
+            <view class="timeline-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 分配信息 -->
+    <view class="card assign-info" wx:if="{{rescueData.assigned_to}}">
+      <view class="card-header">
+        <view class="card-title">分配信息</view>
+      </view>
+      <view class="assign-content">
+        <image class="assign-avatar" src="{{rescueData.assignee && rescueData.assignee.avatar_url || '/images/default-avatar.png'}}"></image>
+        <view class="assign-details">
+          <view class="assign-name">{{rescueData.assignee && rescueData.assignee.real_name || '未知队员'}}</view>
+          <view class="assign-role">负责队员</view>
+          <view class="assign-contact" wx:if="{{rescueData.assignee && rescueData.assignee.phone}}">
+            <text class="iconfont icon-phone"></text>
+            {{rescueData.assignee.phone}}
+          </view>
+        </view>
+        <button 
+          class="contact-btn" 
+          size="mini" 
+          wx:if="{{rescueData.assignee && rescueData.assignee.phone && userInfo && userInfo.role === 'team_leader'}}"
+          bindtap="contactAssignee"
+        >
+          联系
+        </button>
+      </view>
+    </view>
+
+    <!-- 处理反馈 -->
+    <view class="card feedback-card" wx:if="{{rescueData.feedback}}">
+      <view class="card-header">
+        <view class="card-title">处理反馈</view>
+      </view>
+      <view class="feedback-content">
+        {{rescueData.feedback}}
+      </view>
+      <view class="feedback-time" wx:if="{{rescueData.completed_at}}">
+        处理时间：{{formatTime(rescueData.completed_at)}}
+      </view>
+    </view>
+
+    <!-- 关联任务 -->
+    <view class="card tasks-card" wx:if="{{relatedTasks && relatedTasks.length > 0}}">
+      <view class="card-header">
+        <view class="card-title">关联任务</view>
+        <view class="task-count">{{relatedTasks.length}}个</view>
+      </view>
+      <block wx:for="{{relatedTasks}}" wx:key="id">
+        <view class="task-item" bindtap="viewTask" data-id="{{item.id}}">
+          <view class="task-main">
+            <view class="task-title">{{item.title}}</view>
+            <view class="task-status status-{{item.status}}">
+              {{taskStatusText[item.status]}}
+            </view>
+          </view>
+          <view class="task-info">
+            <text class="task-type">{{taskTypeText[item.task_type]}}</text>
+            <text class="task-priority priority-{{item.priority}}">
+              {{priorityText[item.priority]}}
+            </text>
+            <text class="task-date" wx:if="{{item.due_date}}">
+              截止：{{formatDate(item.due_date)}}
+            </text>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 操作按钮区域 -->
+    <view class="action-buttons" wx:if="{{showActionButtons}}">
+      <!-- 普通用户操作 -->
+      <view class="user-actions" wx:if="{{userInfo && userInfo.role === 'student'}}">
+        <button 
+          class="btn secondary" 
+          wx:if="{{rescueData.status === 'pending'}}"
+          bindtap="cancelApplication"
+        >
+          取消申请
+        </button>
+        <button 
+          class="btn primary" 
+          wx:if="{{rescueData.status === 'completed'}}"
+          bindtap="rateRescue"
+        >
+          评价
+        </button>
+      </view>
+
+      <!-- 队员操作 -->
+      <view class="member-actions" wx:if="{{userInfo && (userInfo.role === 'team_member' || userInfo.role === 'team_leader')}}">
+        <button 
+          class="btn secondary" 
+          wx:if="{{rescueData.status === 'pending' && !rescueData.assigned_to}}"
+          bindtap="acceptTask"
+        >
+          接受任务
+        </button>
+        
+        <button 
+          class="btn primary" 
+          wx:if="{{rescueData.assigned_to === userInfo.id}}"
+          bindtap="updateProgress"
+        >
+          {{rescueData.status === 'assigned' ? '开始处理' : '更新进度'}}
+        </button>
+        
+        <button 
+          class="btn success" 
+          wx:if="{{rescueData.status === 'processing' && rescueData.assigned_to === userInfo.id}}"
+          bindtap="completeRescue"
+        >
+          完成救援
+        </button>
+        
+        <button 
+          class="btn warning" 
+          wx:if="{{rescueData.status === 'processing' && rescueData.assigned_to === userInfo.id}}"
+          bindtap="reportIssue"
+        >
+          遇到问题
+        </button>
+      </view>
+
+      <!-- 管理员/队长操作 -->
+      <view class="leader-actions" wx:if="{{userInfo && (userInfo.role === 'team_leader' || userInfo.role === 'admin')}}">
+        <button 
+          class="btn primary" 
+          wx:if="{{rescueData.status === 'pending'}}"
+          bindtap="assignTask"
+        >
+          分配任务
+        </button>
+        
+        <button 
+          class="btn warning" 
+          wx:if="{{rescueData.status !== 'completed' && rescueData.status !== 'rejected'}}"
+          bindtap="reassignTask"
+        >
+          重新分配
+        </button>
+        
+        <button 
+          class="btn danger" 
+          wx:if="{{rescueData.status === 'pending' || rescueData.status === 'processing'}}"
+          bindtap="rejectApplication"
+        >
+          拒绝申请
+        </button>
+        
+        <button 
+          class="btn success" 
+          wx:if="{{rescueData.status === 'processing'}}"
+          bindtap="markAsCompleted"
+        >
+          标记完成
+        </button>
+      </view>
+    </view>
+
+    <!-- 底部安全区域 -->
+    <view class="safe-area"></view>
+  </scroll-view>
+
+  <!-- 空状态 -->
+  <view class="empty-container" wx:if="{{!isLoading && !rescueData}}">
+    <image class="empty-icon" src="/images/empty-rescue.png"></image>
+    <text class="empty-text">救援申请不存在</text>
+    <button class="empty-btn" bindtap="goBack">返回列表</button>
+  </view>
+</view>

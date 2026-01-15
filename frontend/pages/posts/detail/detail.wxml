@@ -1,0 +1,94 @@
+<!-- pages/posts/detail/detail.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <text class="nav-icon">‹</text>
+      <text class="nav-text">返回</text>
+    </view>
+    <text class="nav-title">动态详情</text>
+  </view>
+
+  <!-- 内容区域 -->
+  <scroll-view class="detail-container" scroll-y enable-back-to-top>
+    <!-- 动态内容 -->
+    <view class="post-content" wx:if="{{postInfo}}">
+      <!-- 用户信息 -->
+      <view class="post-header">
+        <image 
+          class="user-avatar" 
+          src="{{postInfo.user_avatar || '/images/default-avatar.png'}}"
+          mode="aspectFill"
+        ></image>
+        <view class="user-info">
+          <text class="username">{{postInfo.user_name || '未知用户'}}</text>
+          <text class="post-time">{{postInfo.created_at_text || ''}}</text>
+        </view>
+      </view>
+
+      <!-- 位置信息 -->
+      <view class="post-location" wx:if="{{postInfo.location}}">
+        <text class="location-icon">📍</text>
+        <text class="location-text">{{postInfo.location}}</text>
+      </view>
+
+      <!-- 关联猫咪 -->
+      <view class="related-cat" wx:if="{{postInfo.cat_name}}">
+        <view class="cat-info" bindtap="viewRelatedCat">
+          <text class="cat-icon">🐱</text>
+          <text class="cat-name">{{postInfo.cat_name}}</text>
+          <text class="arrow-icon">›</text>
+        </view>
+      </view>
+
+      <!-- 动态标题 -->
+      <text class="post-title" wx:if="{{postInfo.title}}">{{postInfo.title}}</text>
+
+      <!-- 动态正文 -->
+      <view class="post-text-content">
+        <text class="post-text">{{postInfo.content || '无内容'}}</text>
+      </view>
+
+      <!-- 图片展示 -->
+      <view class="post-images" wx:if="{{postInfo.photos && postInfo.photos.length > 0}}">
+        <view class="image-grid">
+          <view 
+            class="image-item" 
+            wx:for="{{postInfo.photos}}" 
+            wx:key="index"
+            data-index="{{index}}"
+            bindtap="previewImage"
+          >
+            <image class="image" src="{{item}}" mode="aspectFill"></image>
+          </view>
+        </view>
+      </view>
+
+      <!-- 🔥 修复：统计数据区域 -->
+      <view class="post-stats">
+        <!-- 点赞 -->
+        <view class="stat-item" bindtap="toggleLike">
+          <text class="stat-icon {{postInfo.liked ? 'liked' : ''}}">
+            {{postInfo.liked ? '❤️' : '🤍'}}
+          </text>
+        </view>
+        
+        
+      </view>
+
+    </view> <!-- 🔥 重要：这里闭合 post-content 的 view -->
+
+    <!-- 加载状态 -->
+    <view class="loading-container" wx:if="{{loading}}">
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <view class="empty-state" wx:if="{{!loading && !postInfo}}">
+      <text class="empty-text">动态不存在或已被删除</text>
+      <button class="back-btn" bindtap="goBack">返回上一页</button>
+    </view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

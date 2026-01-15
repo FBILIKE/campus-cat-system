@@ -1,0 +1,78 @@
+<!-- pages/notifications/list/list.wxml - 简化版 -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left">
+      <text class="nav-title-icon">📢</text>
+      <text class="nav-title">消息通知</text>
+      <view class="unread-badge" wx:if="{{unreadCount > 0}}">
+        <text class="unread-count">{{unreadCount > 99 ? '99+' : unreadCount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 通知列表 -->
+  <scroll-view 
+    class="notifications-container" 
+    scroll-y 
+    enable-back-to-top
+    bindscrolltolower="onReachBottom"
+    refresher-enabled="{{true}}"
+    bindrefresherrefresh="onPullDownRefresh"
+  >
+    <!-- 通知列表 -->
+    <view class="notifications-list">
+      <view 
+        class="notification-item" 
+        wx:for="{{notifications}}" 
+        wx:key="id"
+        data-id="{{item.id}}"
+        data-index="{{index}}"
+        bindtap="viewNotification"
+      >
+        <!-- 通知类型图标 -->
+        <view class="notification-icon-container">
+          <text class="notification-icon {{item.icon_type}}">
+            {{getIconEmoji(item)}}
+          </text>
+        </view>
+
+        <!-- 通知内容 -->
+        <view class="notification-content">
+          <view class="notification-header">
+            <text class="notification-title">{{item.title}}</text>
+            <text class="notification-time">{{item.created_at_text}}</text>
+          </view>
+          
+          <view class="notification-body">
+            <text class="notification-text">{{item.content}}</text>
+            
+            <!-- 显示相关数据 -->
+            <view class="notification-extra" wx:if="{{item.related_data && item.related_data.cat_name}}">
+              <text class="extra-text">🐱 {{item.related_data.cat_name}}</text>
+              <text class="extra-text" wx:if="{{item.related_data.month}}">📅 {{item.related_data.month}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-container" wx:if="{{loading}}">
+      <view class="loading-spinner">🌀</view>
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && notifications.length === 0}}">
+      <view class="empty-icon">📭</view>
+      <text class="empty-text">暂无通知</text>
+      <text class="empty-desc">有新通知时会在这里显示</text>
+    </view>
+
+    <!-- 没有更多 -->
+    <view class="no-more" wx:if="{{!loading && !hasMore && notifications.length > 0}}">
+      <text class="no-more-text">—— 没有更多通知了 ——</text>
+    </view>
+  </scroll-view>
+</view>

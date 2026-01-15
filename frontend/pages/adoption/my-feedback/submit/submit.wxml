@@ -1,0 +1,132 @@
+<!-- pages/adoption/my-feedback/submit/submit.wxml -->
+<view class="container">
+  <!-- 猫咪信息卡片 -->
+  <view class="cat-card" wx:if="{{catInfo}}">
+    <image class="cat-avatar" src="{{catInfo.avatar}}" mode="aspectFill"></image>
+    <view class="cat-info">
+      <text class="cat-name">{{catInfo.name}}</text>
+      <text class="cat-color">毛色: {{catInfo.color}}</text>
+    </view>
+  </view>
+
+  <!-- 反馈表单 -->
+  <scroll-view class="form-container" scroll-y>
+    <!-- 月份选择 -->
+    <view class="form-item">
+      <view class="form-label">反馈月份</view>
+      <picker 
+        mode="date" 
+        fields="month" 
+        value="{{currentMonth}}" 
+        bindchange="bindMonthChange"
+        class="form-input">
+        <view class="picker-view">{{selectedMonth}}</view>
+      </picker>
+    </view>
+
+    <!-- 详细描述 -->
+    <view class="form-item">
+      <view class="form-label">
+        详细描述
+        <text class="desc-length">({{validation.descLength}}/10)</text>
+      </view>
+      <textarea 
+        placeholder="请详细描述猫咪的生活情况，至少10个字..."
+        placeholder-class="placeholder"
+        maxlength="500"
+        value="{{description}}"
+        bindinput="bindDescInput"
+        class="form-textarea"
+      ></textarea>
+      <view class="form-tips" wx:if="{{!validation.descValid && validation.descLength > 0}}">
+        还需要{{10 - validation.descLength}}个字
+      </view>
+    </view>
+
+    <!-- 健康状况 -->
+    <view class="form-item">
+      <view class="form-label">健康状况</view>
+      <input 
+        placeholder="描述猫咪的健康状况"
+        value="{{catHealth}}"
+        bindinput="bindCatHealthInput"
+        class="form-input"
+      />
+    </view>
+
+    <!-- 体重 -->
+    <view class="form-item">
+      <view class="form-label">体重(kg)</view>
+      <input 
+        placeholder="填写猫咪当前体重"
+        type="digit"
+        value="{{weight}}"
+        bindinput="bindWeightInput"
+        class="form-input"
+      />
+    </view>
+
+    <!-- 饮食量 -->
+    <view class="form-item">
+      <view class="form-label">每日饮食量(g)</view>
+      <input 
+        placeholder="填写猫咪每日饮食量"
+        type="digit"
+        value="{{foodAmount}}"
+        bindinput="bindFoodAmountInput"
+        class="form-input"
+      />
+    </view>
+
+    <!-- 照片上传 -->
+    <view class="form-item">
+      <view class="form-label">
+        上传照片
+        <text class="photo-count">({{photos.length}}/3)</text>
+      </view>
+      <view class="photo-grid">
+        <view 
+          wx:for="{{photos}}" 
+          wx:key="index" 
+          class="photo-item"
+          data-index="{{index}}"
+          bindtap="previewImage"
+        >
+          <image src="{{item}}" mode="aspectFill" class="photo-image"></image>
+          <view class="photo-remove" data-index="{{index}}" bindtap="removePhoto">×</view>
+        </view>
+        <view 
+          wx:if="{{photos.length < 3}}" 
+          class="photo-item add-photo"
+          bindtap="chooseImage"
+        >
+          <view class="add-icon">+</view>
+          <text class="add-text">添加照片</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <view class="submit-section">
+      <button 
+        class="submit-btn {{canSubmit ? 'active' : 'disabled'}}" 
+        bindtap="onSubmitTap"
+        disabled="{{!canSubmit || submitting}}"
+        loading="{{submitting}}"
+      >
+        {{submitting ? '提交中...' : '提交反馈'}}
+      </button>
+      
+      <!-- 调试按钮（开发时可显示） -->
+      <!--
+      <button 
+        class="debug-btn" 
+        bindtap="debugInfo"
+        style="margin-top: 10rpx; background: #999;"
+      >
+        调试信息
+      </button>
+      -->
+    </view>
+  </scroll-view>
+</view>

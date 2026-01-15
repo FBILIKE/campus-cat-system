@@ -1,0 +1,212 @@
+/* pages/login/login.wxss */
+.login-container {
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 60rpx 40rpx;
+  box-sizing: border-box;
+}
+
+/* Logo区域 */
+.logo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 40rpx;
+}
+
+.logo-image {
+  width: 180rpx;
+  height: 180rpx;
+  margin-bottom: 30rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 20rpx;
+}
+
+.app-title {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 12rpx;
+  text-align: center;
+}
+
+.app-subtitle {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: center;
+}
+
+/* 表单区域 */
+.form-section {
+  width: 100%;
+  max-width: 600rpx;
+  background: #fff;
+  border-radius: 30rpx;
+  padding: 50rpx 40rpx;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.15);
+}
+
+.form-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.error-message {
+  color: #ff4444;
+  font-size: 26rpx;
+  text-align: center;
+  margin-bottom: 20rpx;
+  background: #fff2f2;
+  padding: 16rpx;
+  border-radius: 12rpx;
+  border: 1rpx solid #ffcccc;
+}
+
+/* 输入框组 */
+.input-group {
+  height: 100rpx;
+  background: #f8f9fa;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 30rpx;
+  margin-bottom: 30rpx;
+  border: 2rpx solid #e8e8e8;
+}
+
+.input-group:focus-within {
+  border-color: #667eea;
+  background: #fff;
+}
+
+.input-icon {
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 20rpx;
+  opacity: 0.6;
+}
+
+.form-input {
+  flex: 1;
+  height: 100%;
+  font-size: 32rpx;
+  color: #333;
+}
+
+.placeholder {
+  color: #aaa;
+  font-size: 32rpx;
+}
+
+.eye-icon {
+  width: 40rpx;
+  height: 40rpx;
+  opacity: 0.5;
+}
+
+/* 登录按钮 */
+.login-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  height: 100rpx;
+  line-height: 100rpx;
+  border-radius: 25rpx;
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-top: 10rpx;
+  margin-bottom: 40rpx;
+  width: 100%;
+}
+
+.login-btn::after {
+  border: none;
+}
+
+.login-btn.disabled {
+  opacity: 0.7;
+}
+
+/* 快速登录 */
+.quick-login {
+  margin-top: 40rpx;
+}
+
+.quick-title {
+  display: block;
+  text-align: center;
+  color: #666;
+  font-size: 28rpx;
+  margin-bottom: 30rpx;
+}
+
+.quick-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.quick-btn {
+  flex: 1;
+  height: 120rpx;
+  background: #f5f7ff;
+  border-radius: 20rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #e6e9ff;
+}
+
+.quick-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-bottom: 12rpx;
+}
+
+.quick-text {
+  font-size: 24rpx;
+  color: #667eea;
+}
+
+/* 底部链接 */
+.footer-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 50rpx;
+}
+
+.footer-link {
+  color: #667eea;
+  font-size: 26rpx;
+  padding: 0 20rpx;
+}
+
+.footer-separator {
+  color: #ddd;
+  font-size: 26rpx;
+}
+
+/* 版权信息 */
+.copyright {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.copyright text {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 22rpx;
+  line-height: 1.5;
+  text-align: center;
+}

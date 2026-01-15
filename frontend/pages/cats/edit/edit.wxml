@@ -1,0 +1,325 @@
+<!-- pages/cats/edit/edit.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <text class="nav-icon">←</text>
+    </view>
+    <text class="nav-title">{{isEditing ? '编辑猫咪信息' : '添加猫咪信息'}}</text>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 表单区域 -->
+  <scroll-view class="form-container" scroll-y enable-back-to-top>
+    <!-- 基本信息 -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title">基本信息</text>
+      </view>
+      
+      <!-- 头像 -->
+      <view class="avatar-upload-container">
+        <view class="avatar-upload-label">猫咪头像</view>
+        <view class="avatar-upload" bindtap="chooseAvatar">
+          <image 
+            class="avatar-preview" 
+            src="{{avatarTempPath ? avatarTempPath : '/images/default-cat.jpg'}}"
+          ></image>
+          <view class="avatar-overlay">
+            <text class="avatar-icon">📷</text>
+            <text class="avatar-text">更换头像</text>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 名字 -->
+      <view class="form-item required">
+        <text class="form-label">猫咪名字</text>
+        <input 
+          class="form-input" 
+          type="text" 
+          placeholder="请输入猫咪名字"
+          value="{{formData.name}}"
+          data-field="name"
+          bindinput="onInputChange"
+          maxlength="20"
+        />
+      </view>
+      
+      <!-- 性别 -->
+      <view class="form-item">
+        <text class="form-label">性别</text>
+        <picker 
+          class="form-picker" 
+          range="{{genderOptions}}" 
+          range-key="label"
+          value="{{genderIndex}}"
+          data-field="gender"
+          bindchange="onPickerChange"
+        >
+          <view class="picker-content">
+            <text class="picker-text">{{selectedGenderLabel}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+      
+      <!-- 年龄 -->
+      <view class="form-item">
+        <text class="form-label">年龄</text>
+        <input 
+          class="form-input" 
+          type="text" 
+          placeholder="如：1岁、3个月等"
+          value="{{formData.age}}"
+          data-field="age"
+          bindinput="onInputChange"
+          maxlength="20"
+        />
+      </view>
+      
+      <!-- 毛色 -->
+      <view class="form-item">
+        <text class="form-label">毛色</text>
+        <input 
+          class="form-input" 
+          type="text" 
+          placeholder="如：橘色、三花、黑白等"
+          value="{{formData.color}}"
+          data-field="color"
+          bindinput="onInputChange"
+          maxlength="50"
+        />
+      </view>
+      
+      <!-- 常出没地点 -->
+      <view class="form-item">
+        <text class="form-label">常出没地点</text>
+        <input 
+          class="form-input" 
+          type="text" 
+          placeholder="如：图书馆南侧草坪、食堂后门等"
+          value="{{formData.location}}"
+          data-field="location"
+          bindinput="onInputChange"
+          maxlength="200"
+        />
+      </view>
+    </view>
+
+    <!-- 健康状况 -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title">健康状况</text>
+      </view>
+      
+      <!-- 健康状态 -->
+      <view class="form-item">
+        <text class="form-label">健康状态</text>
+        <picker 
+          class="form-picker" 
+          range="{{healthStatusOptions}}" 
+          range-key="label"
+          value="{{healthStatusIndex}}"
+          data-field="health_status"
+          bindchange="onPickerChange"
+        >
+          <view class="picker-content">
+            <text class="picker-text">{{selectedHealthStatusLabel}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+      
+      <!-- 绝育状态 -->
+      <view class="form-item">
+        <text class="form-label">绝育状态</text>
+        <picker 
+          class="form-picker" 
+          range="{{sterilizationOptions}}" 
+          range-key="label"
+          value="{{sterilizationIndex}}"
+          data-field="sterilization_status"
+          bindchange="onPickerChange"
+        >
+          <view class="picker-content">
+            <text class="picker-text">{{selectedSterilizationLabel}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+      
+      <!-- 疫苗接种 -->
+      <view class="form-item">
+        <text class="form-label">疫苗接种</text>
+        <picker 
+          class="form-picker" 
+          range="{{vaccinationOptions}}" 
+          range-key="label"
+          value="{{vaccinationIndex}}"
+          data-field="vaccination_status"
+          bindchange="onPickerChange"
+        >
+          <view class="picker-content">
+            <text class="picker-text">{{selectedVaccinationLabel}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 状态信息 -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title">状态信息</text>
+      </view>
+      
+      <!-- 当前状态 -->
+      <view class="form-item">
+        <text class="form-label">当前状态</text>
+        <picker 
+          class="form-picker" 
+          range="{{currentStatusOptions}}" 
+          range-key="label"
+          value="{{currentStatusIndex}}"
+          data-field="current_status"
+          bindchange="onPickerChange"
+        >
+          <view class="picker-content">
+            <text class="picker-text">{{selectedCurrentStatusLabel}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+      
+      <!-- 领养状态 -->
+      <view class="form-item">
+        <text class="form-label">领养状态</text>
+        <picker 
+          class="form-picker" 
+          range="{{adoptionStatusOptions}}" 
+          range-key="label"
+          value="{{adoptionStatusIndex}}"
+          data-field="adoption_status"
+          bindchange="onPickerChange"
+        >
+          <view class="picker-content">
+            <text class="picker-text">{{selectedAdoptionStatusLabel}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+      
+      <!-- 救助状态 -->
+      <view class="form-item">
+        <text class="form-label">救助状态</text>
+        <picker 
+          class="form-picker" 
+          range="{{rescueStatusOptions}}" 
+          range-key="label"
+          value="{{rescueStatusIndex}}"
+          data-field="rescue_status"
+          bindchange="onPickerChange"
+        >
+          <view class="picker-content">
+            <text class="picker-text">{{selectedRescueStatusLabel}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 详细描述 -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title">详细描述</text>
+      </view>
+      
+      <!-- 性格特点 -->
+      <view class="form-item">
+        <text class="form-label">性格特点</text>
+        <textarea 
+          class="form-textarea" 
+          placeholder="描述猫咪的性格特点，如：温顺、活泼、怕生等"
+          value="{{formData.personality}}"
+          data-field="personality"
+          bindinput="onInputChange"
+          maxlength="500"
+        />
+        <text class="char-count">{{personalityCount}}/500</text>
+      </view>
+      
+      <!-- 详细描述 -->
+      <view class="form-item">
+        <text class="form-label">详细描述</text>
+        <textarea 
+          class="form-textarea" 
+          placeholder="详细描述猫咪的情况、故事等"
+          value="{{formData.description}}"
+          data-field="description"
+          bindinput="onInputChange"
+          maxlength="1000"
+        />
+        <text class="char-count">{{descriptionCount}}/1000</text>
+      </view>
+    </view>
+
+    <!-- 猫咪照片 -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title">猫咪照片</text>
+        <text class="section-subtitle">最多上传9张</text>
+      </view>
+      
+      <view class="photos-grid">
+        <!-- 已上传的照片 -->
+        <view 
+          class="photo-item" 
+          wx:for="{{photosTemp}}" 
+          wx:key="*this"
+          data-index="{{index}}"
+          bindtap="removePhoto"
+        >
+          <image class="photo-image" src="{{item}}" mode="aspectFill"></image>
+          <view class="photo-remove">
+            <text class="remove-icon">×</text>
+          </view>
+        </view>
+        
+        <!-- 添加照片按钮 -->
+        <view 
+          class="photo-add" 
+          wx:if="{{photosTemp.length < 9}}"
+          bindtap="choosePhotos"
+        >
+          <text class="add-icon">＋</text>
+          <text class="add-text">添加照片</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提交按钮 - 使用view代替button避免禁用问题 -->
+    <view class="submit-section">
+      <view 
+        class="submit-btn {{(submitting || !formData.name.trim()) ? 'submit-btn-disabled' : ''}}"
+        bindtap="handleSubmit"
+      >
+        {{submitting ? (isEditing ? '保存中...' : '提交中...') : (isEditing ? '保存修改' : '添加猫咪')}}
+      </view>
+    </view>
+
+    <!-- 测试按钮（可选，用于调试） -->
+    <view class="submit-section" style="margin-top: 20rpx;" wx:if="{{false}}">
+      <view 
+        class="submit-btn"
+        style="background-color: #ff4444;"
+        bindtap="testButtonClick"
+      >
+        测试按钮点击
+      </view>
+    </view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

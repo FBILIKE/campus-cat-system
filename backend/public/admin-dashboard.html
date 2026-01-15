@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员工作台 - 校园流浪猫管理系统</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+
+<style>
+    /* 默认隐藏所有模块，只显示工作台 */
+    .section {
+        display: none;
+    }
+
+    .section.active {
+        display: block;
+    }
+
+    /* 滚动条样式优化 */
+    .content-body {
+        height: calc(100vh - 120px);
+        overflow-y: auto;
+        padding-right: 10px;
+    }
+
+    /* 确保内容区域不会过长 */
+    #dashboardSection {
+        min-height: 600px;
+    }
+
+    /* 统计卡片样式优化 */
+    .stat-card.clickable {
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card.clickable:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 快速操作按钮样式 */
+    .action-btn {
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+</style>
+
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="navbar">
+        <div class="navbar-left">
+            <button class="nav-toggle" onclick="toggleSidebar()">☰</button>
+            <div class="logo">
+                <span>🐱</span>
+                <span>管理员工作台</span>
+            </div>
+        </div>
+
+        <div class="navbar-right">
+            <div class="user-menu" onclick="toggleUserMenu()">
+                <div class="user-avatar" id="userAvatar">L</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">管理员</div>
+                    <div class="user-role" id="userRole">系统管理员</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-container">
+        <!-- 侧边栏 -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-menu">
+                <div class="menu-group">
+                    <div class="menu-title">工作概览</div>
+                    <div class="menu-item active" data-section="dashboard">
+                        <span class="menu-icon">📊</span>
+                        <span>工作台</span>
+                    </div>
+                </div>
+
+                <!-- 队员管理 -->
+                <div class="menu-group">
+                    <div class="menu-title">队员管理</div>
+                    <div class="menu-item" data-section="members">
+                        <span class="menu-icon">👥</span>
+                        <span>队员管理</span>
+                    </div>
+                    <div class="menu-item" data-section="all-users">
+                        <span class="menu-icon">👤</span>
+                        <span>用户列表</span>
+                    </div>
+                    <div class="menu-item" data-section="member-tasks">
+                        <span class="menu-icon">📋</span>
+                        <span>任务分配</span>
+                    </div>
+                </div>
+
+                <!-- 猫咪管理 -->
+                <div class="menu-group">
+                    <div class="menu-title">猫咪管理</div>
+                    <div class="menu-item" data-section="cats">
+                        <span class="menu-icon">🐱</span>
+                        <span>猫咪信息</span>
+                    </div>
+                    <div class="menu-item" data-section="cat-posts">
+                        <span class="menu-icon">📝</span>
+                        <span>动态管理</span>
+                    </div>
+                    <div class="menu-item" data-section="rescue-tasks">
+                        <span class="menu-icon">🚑</span>
+                        <span>救助任务</span>
+                        <span class="badge" id="pendingRescueBadge">0</span>
+                    </div>
+                </div>
+
+                <!-- 领养管理 -->
+                <div class="menu-group">
+                    <div class="menu-title">领养管理</div>
+                    <div class="menu-item" data-section="adoption-review">
+                        <span class="menu-icon">✅</span>
+                        <span>领养审核</span>
+                        <span class="badge" id="pendingAdoptionBadge">0</span>
+                    </div>
+                    <div class="menu-item" data-section="adoption-tracking">
+                        <span class="menu-icon">📝</span>
+                        <span>领养跟踪</span>
+                        <span class="badge" id="overdueFeedbackBadge">0</span>
+                    </div>
+                    <div class="menu-item" data-section="abnormal-alerts">
+                        <span class="menu-icon">⚠️</span>
+                        <span>异常提醒</span>
+                        <span class="badge badge-danger" id="abnormalBadge">0</span>
+                    </div>
+                </div>
+
+                <!-- 系统管理 -->
+                <div class="menu-group">
+                    <div class="menu-title">系统管理</div>
+                    <div class="menu-item" data-section="notifications">
+                        <span class="menu-icon">📢</span>
+                        <span>通知管理</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-wrapper">
+            <div class="content-header">
+                <h2 class="content-title" id="contentTitle">工作台</h2>
+                <p class="content-subtitle" id="contentSubtitle">欢迎回来，队长</p>
+            </div>
+
+            <div class="content-body" id="contentBody">
+                <!-- 工作台页面 -->
+                <div id="dashboardSection" class="section active">
+                    <!-- 工作统计 -->
+                    <div class="stats-grid">
+                        <div class="stat-card clickable" onclick="showSection('rescue-tasks')">
+                            <div class="stat-icon"
+                                style="background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);">
+                                🚑
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="pendingRescueCount">0</h3>
+                                <p>待处理救助</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card clickable" onclick="showSection('adoption-review')">
+                            <div class="stat-icon"
+                                style="background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);">
+                                ✅
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="pendingAdoptionCount">0</h3>
+                                <p>待审核领养</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card clickable" onclick="showSection('members')">
+                            <div class="stat-icon"
+                                style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+                                👥
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="activeMembers">0</h3>
+                                <p>活跃队员</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card clickable" onclick="showSection('abnormal-alerts')">
+                            <div class="stat-icon"
+                                style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);">
+                                ⚠️
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="pendingAlertsCount">0</h3>
+                                <p>待处理异常</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 快速操作 -->
+                    <div class="quick-actions">
+                        <h3>快速操作</h3>
+                        <div class="actions-grid">
+                            <button class="action-btn" onclick="showSection('members')">
+                                <span class="action-icon">👥</span>
+                                <span>队员管理</span>
+                            </button>
+                            <button class="action-btn" onclick="showSection('cats')">
+                                <span class="action-icon">🐱</span>
+                                <span>猫咪信息</span>
+                            </button>
+                            <button class="action-btn" onclick="openAddCatModal()">
+                                <span class="action-icon">🐱</span>
+                                <span>新增猫咪</span>
+                            </button>
+                            <button class="action-btn" onclick="showSection('adoption-review')">
+                                <span class="action-icon">✅</span>
+                                <span>领养审核</span>
+                            </button>
+                            <button class="action-btn" onclick="showSection('rescue-tasks')">
+                                <span class="action-icon">🚑</span>
+                                <span>救助任务</span>
+                            </button>
+                            <button class="action-btn" onclick="showSection('notifications')">
+                                <span class="action-icon">📢</span>
+                                <span>通知管理</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 最近救助任务 -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h3 class="section-title">最近救助申请</h3>
+                            <a href="javascript:void(0)" onclick="showSection('rescue-tasks')"
+                                class="btn btn-secondary">
+                                查看更多
+                            </a>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>申请人</th>
+                                        <th>猫咪情况</th>
+                                        <th>位置</th>
+                                        <th>紧急程度</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentRescueTableBody">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 最近领养申请 -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h3 class="section-title">最近领养申请</h3>
+                            <a href="javascript:void(0)" onclick="showSection('adoption-review')"
+                                class="btn btn-secondary">
+                                查看更多
+                            </a>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>申请人</th>
+                                        <th>电话</th>
+                                        <th>猫咪</th>
+                                        <th>申请时间</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentAdoptionTableBody">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 用户列表页面 -->
+                <div id="all-usersSection" class="section">
+                    <div class="section-header">
+                        <h3 class="section-title">用户列表</h3>
+                        <div class="section-actions">
+                            <!-- 搜索框 -->
+                            <div class="search-box">
+                                <input type="text" id="userSearchInput" class="form-control"
+                                    placeholder="搜索用户名、电话、邮箱..." onkeyup="searchUsers()">
+                                <i class="fas fa-search search-icon"></i>
+                            </div>
+
+                            <!-- 添加用户按钮 -->
+                            <button class="btn btn-primary" onclick="showAddUserModal()">
+                                <i class="fas fa-user-plus me-1"></i> 添加用户
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>用户名</th>
+                                    <th>真实姓名</th>
+                                    <th>联系方式</th>
+                                    <th>邮箱</th>
+                                    <th>部门</th>
+                                    <th>角色</th>
+                                    <th>状态</th>
+                                    <th>注册时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allUsersTableBody">
+                                <!-- 动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+
+                <!-- 队员管理页面 -->
+                <div id="membersSection" class="section">
+                    <div class="section-header">
+                        <h3 class="section-title">队员管理</h3>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="openAddMemberModal()">
+                                👥 添加队员
+                            </button>
+                            <div class="search-box">
+                                <input type="text" id="memberSearch" class="form-control" placeholder="搜索队员..."
+                                    onkeyup="searchMembers()">
+                            </div>
+
+
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>用户名</th>
+                                    <th>真实姓名</th>
+                                    <th>角色</th>
+                                    <th>电话</th>
+                                    <th>邮箱</th>
+                                    <th>部门</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="membersTableBody">
+                                <!-- 队员数据将在这里动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 任务分配页面 -->
+                <div id="member-tasksSection" class="section">
+                    <div class="section-header">
+                        <h3 class="section-title">任务分配</h3>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="openAssignTaskModal()">
+                                📋 分配任务
+                            </button>
+                            <div class="filter-options">
+                                <select id="taskTypeFilter" class="form-control" onchange="filterTasks()">
+                                    <option value="">全部类型</option>
+                                    <option value="rescue">救助</option>
+                                    <option value="feed">喂养</option>
+                                    <option value="care">护理</option>
+                                    <option value="vaccine">疫苗接种</option>
+                                </select>
+                                <select id="taskStatusFilter" class="form-control" onchange="filterTasks()">
+                                    <option value="">全部状态</option>
+                                    <option value="pending">待分配</option>
+                                    <option value="assigned">已分配</option>
+                                    <option value="in_progress">进行中</option>
+                                    <option value="completed">已完成</option>
+                                    <option value="cancelled">已取消</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>任务ID</th>
+                                    <th>任务标题</th>
+                                    <th>类型</th>
+                                    <th>执行人</th>
+                                    <th>截止时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tasksTableBody">
+                                <!-- 任务数据将在这里动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 猫咪信息页面 -->
+                <div id="catsSection" class="section">
+                    <div class="section-header">
+                        <h3 class="section-title">猫咪信息管理</h3>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="openAddCatModal()">
+                                🐱 新增猫咪
+                            </button>
+                            <div class="search-box">
+                                <input type="text" id="catSearch" class="form-control" placeholder="搜索猫咪名称或位置..."
+                                    onkeyup="searchCats()">
+                            </div>
+                            <div class="filter-options">
+                                <select id="catStatusFilter" class="form-control" onchange="filterCats()">
+                                    <option value="">所有状态</option>
+                                    <option value="in_campus">在校</option>
+                                    <option value="rescued">已救助</option>
+                                    <option value="adopted">已领养</option>
+                                    <option value="missing">失踪</option>
+                                    <option value="passed_away">已故</option>
+                                </select>
+                                <select id="catHealthFilter" class="form-control" onchange="filterCats()">
+                                    <option value="">健康状况</option>
+                                    <option value="healthy">健康</option>
+                                    <option value="ill">生病</option>
+                                    <option value="recovering">康复中</option>
+                                    <option value="unknown">未知</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>猫咪ID</th>
+                                    <th>名称</th>
+                                    <th>毛色</th>
+                                    <th>年龄</th>
+                                    <th>性别</th>
+                                    <th>健康状况</th>
+                                    <th>位置</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="catsTableBody">
+                                <!-- 猫咪数据将在这里动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 救助任务管理页面 -->
+                <div id="rescue-tasksSection" class="section">
+                    <div class="section-header">
+                        <h3 class="section-title">救助任务管理</h3>
+                        <div class="section-actions">
+                            <div class="filter-options">
+                                <select id="rescueStatusFilter" class="form-control" onchange="filterRescueTasks()">
+                                    <option value="">全部状态</option>
+                                    <option value="pending">待处理</option>
+                                    <option value="processing">处理中</option>
+                                    <option value="assigned">已分配</option>
+                                    <option value="completed">已完成</option>
+                                    <option value="rejected">已拒绝</option>
+                                </select>
+                                <select id="rescueUrgencyFilter" class="form-control" onchange="filterRescueTasks()">
+                                    <option value="">紧急程度</option>
+                                    <option value="high">紧急</option>
+                                    <option value="medium">普通</option>
+                                    <option value="low">较低</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>任务ID</th>
+                                    <th>申请人</th>
+                                    <th>猫咪名称</th>
+                                    <th>位置</th>
+                                    <th>紧急程度</th>
+                                    <th>申请时间</th>
+                                    <th>状态</th>
+                                    <th>分配队员</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rescueTasksTableBody">
+                                <!-- 救助任务数据将在这里动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 修改领养审核页面的表格结构 -->
+                <div id="adoption-reviewSection" class="section">
+                    <div class="section-header">
+                        <h3 class="section-title">领养申请审核</h3>
+                        <div class="section-actions">
+                            <div class="filter-options">
+                                <select id="adoptionStatusFilter" class="form-control" onchange="filterAdoptions()">
+                                    <option value="">全部状态</option>
+                                    <option value="pending">待审核</option>
+                                    <option value="reviewing">审核中</option>
+                                    <option value="approved">已通过</option>
+                                    <option value="rejected">已拒绝</option>
+                                </select>
+                            </div>
+                            <div class="search-box">
+                                <input type="text" id="adoptionSearch" class="form-control" placeholder="搜索猫咪或申请人..."
+                                    onkeyup="searchAdoptions()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>申请ID</th>
+                                    <th>申请人</th>
+                                    <th>电话</th>
+                                    <th>猫咪</th>
+                                    <th>申请时间</th>
+                                    <th>申请理由</th>
+                                    <th>居住条件</th>
+                                    <th>养宠经验</th>
+                                    <th>状态</th>
+                                    <th>审核人</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adoptionReviewTableBody">
+                                <!-- 领养审核数据将在这里动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- 领养跟踪页面 -->
+                <div id="adoption-trackingSection" class="section">
+                    <div class="section-header">
+                        <h3 class="section-title">领养跟踪管理</h3>
+                        <div class="section-actions">
+                            <div class="filter-options">
+                                <select id="feedbackStatusFilter" class="form-control" onchange="filterFeedbacks()">
+                                    <option value="">全部状态</option>
+                                    <option value="submitted">已提交</option>
+                                    <option value="reviewed">已审核</option>
+                                    <option value="overdue">超期未交</option>
+                                </select>
+                                <div class="search-box">
+                                    <input type="text" id="feedbackSearch" class="form-control"
+                                        placeholder="搜索猫咪或领养人..." onkeyup="searchFeedbacks()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>猫咪</th>
+                                    <th>领养人</th>
+                                    <th>领养日期</th>
+                                    <th>反馈周期</th>
+                                    <th>健康状况</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="feedbackTableBody">
+                                <!-- 领养跟踪数据将在这里动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 异常提醒页面 -->
+                <div id="abnormal-alertsSection" class="section">
+                    <div class="section-header">
+                        <h3 class="section-title">异常提醒管理</h3>
+                        <div class="section-actions">
+                            <div class="filter-options">
+                                <select id="alertTypeFilter" class="form-control" onchange="filterAlerts()">
+                                    <option value="">全部类型</option>
+                                    <option value="system">系统异常</option>
+                                    <option value="cat">猫咪异常</option>
+                                    <option value="user">用户异常</option>
+                                    <option value="rescue">救助异常</option>
+                                    <option value="adoption">领养异常</option>
+                                </select>
+                                <select id="alertStatusFilter" class="form-control" onchange="filterAlerts()">
+                                    <option value="">处理状态</option>
+                                    <option value="pending">待处理</option>
+                                    <option value="processing">处理中</option>
+                                    <option value="resolved">已处理</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>异常ID</th>
+                                    <th>异常类型</th>
+                                    <th>严重级别</th>
+                                    <th>目标角色</th>
+                                    <th>标题/内容</th>
+                                    <th>创建时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alertsTableBody">
+                                <!-- 异常提醒数据将在这里动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 猫咪动态管理页面 -->
+                <div id="cat-postsSection" class="section">
+                    <div class="section-header">
+                        <h3 class="section-title">猫咪动态管理</h3>
+                        <div class="section-actions">
+                            <button class="btn btn-primary batch-action-btn" onclick="openBatchActionModal()"
+                                style="display: none;">
+                                📦 批量操作
+                            </button>
+                            <div class="filter-options">
+                                <select id="postStatusFilter" class="form-control" onchange="filterCatPosts()">
+                                    <option value="">所有状态</option>
+                                    <option value="pending">待审核</option>
+                                    <option value="approved">已通过</option>
+                                    <option value="rejected">已拒绝</option>
+                                    <option value="deleted">已删除</option>
+                                </select>
+                                <input type="date" id="postDateFilter" class="form-control" onchange="filterCatPosts()"
+                                    placeholder="按日期筛选">
+                            </div>
+                            <div class="search-box">
+                                <input type="text" id="postSearch" class="form-control" placeholder="搜索猫咪名称、发布人或位置..."
+                                    onkeyup="searchCatPosts()">
+                                <button class="btn btn-search" onclick="searchCatPosts()">🔍</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 统计卡片 -->
+                    <div class="stats-grid" style="margin-bottom: 20px;">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);">
+                            <div class="stat-icon">📋</div>
+                            <div class="stat-info">
+                                <h3 id="totalPostsCount">0</h3>
+                                <p>总动态数</p>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);">
+                            <div class="stat-icon">⏳</div>
+                            <div class="stat-info">
+                                <h3 id="pendingPostsCount">0</h3>
+                                <p>待审核</p>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-info">
+                                <h3 id="approvedPostsCount">0</h3>
+                                <p>已通过</p>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #F44336 0%, #D32F2F 100%);">
+                            <div class="stat-icon">❌</div>
+                            <div class="stat-info">
+                                <h3 id="rejectedPostsCount">0</h3>
+                                <p>已拒绝</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <!-- 确保表格有正确的ID -->
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th width="50">
+                                        <input type="checkbox" id="selectAllPosts"
+                                            onclick="toggleSelectAllPosts(this.checked)">
+                                    </th>
+                                    <th>ID</th>
+                                    <th>猫咪信息</th>
+                                    <th>发布人</th>
+                                    <th>动态类型</th>
+                                    <th>状态</th>
+                                    <th>照片数</th>
+                                    <th>发布时间</th>
+                                    <th>审核人</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="catPostsTableBody">
+                                <!-- 这里会被JavaScript填充 -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页控件 -->
+                    <div class="pagination" id="catPostsPagination" style="margin-top: 20px;">
+                        <button class="page-btn" onclick="loadPrevPage('catPosts')" disabled>上一页</button>
+                        <span class="page-info">第 <span id="catPostsCurrentPage">1</span> 页 / 共 <span
+                                id="catPostsTotalPages">1</span>
+                            页</span>
+                        <button class="page-btn" onclick="loadNextPage('catPosts')" disabled>下一页</button>
+                    </div>
+                </div>
+
+                <!-- 系统通知管理页面 -->
+                <div id="notificationsSection" class="section">
+                    <div class="section-header">
+                        <h3 class="section-title">系统通知管理</h3>
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="openAddNotificationModal()">
+                                📢 发布通知
+                            </button>
+                            <div class="search-box">
+                                <input type="text" id="notificationSearch" class="form-control" placeholder="搜索通知..."
+                                    onkeyup="searchNotifications()">
+                            </div>
+                            <div class="filter-options">
+                                <select id="notificationTypeFilter" class="form-control"
+                                    onchange="filterNotifications()">
+                                    <option value="">全部类型</option>
+                                    <option value="system">系统通知</option>
+                                    <option value="reminder">提醒</option>
+                                    <option value="alert">警报</option>
+                                    <option value="info">信息</option>
+                                </select>
+                                <select id="notificationStatusFilter" class="form-control"
+                                    onchange="filterNotifications()">
+                                    <option value="">全部状态</option>
+                                    <option value="active">活跃</option>
+                                    <option value="inactive">已关闭</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>通知标题</th>
+                                    <th>通知类型</th>
+                                    <th>目标用户</th>
+                                    <th>紧急程度</th>
+                                    <th>发布人</th>
+                                    <th>发布时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="notificationsTableBody">
+                                <!-- 通知数据将在这里动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框区域 -->
+    <!-- 模态框区域 -->
+    <div id="modalContainer">
+        <!-- 添加用户模态框 -->
+        <div class="modal" id="addUserModal">
+            <div class="modal-content" style="max-width: 500px;">
+                <div class="modal-header">
+                    <h3 class="modal-title">
+                        <i class="fas fa-user-plus me-2"></i>添加新用户
+                    </h3>
+                    <button class="modal-close" onclick="closeModal('addUserModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="addUserForm" onsubmit="addNewUser(event)">
+                        <div class="form-group">
+                            <label for="addUsername">用户名 *</label>
+                            <input type="text" id="addUsername" class="form-control" required placeholder="输入用户名（用于登录）">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="addPassword">密码 *</label>
+                            <input type="password" id="addPassword" class="form-control" required placeholder="至少6位字符">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="addRealName">真实姓名 *</label>
+                            <input type="text" id="addRealName" class="form-control" required placeholder="请输入真实姓名">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="addRole">角色 *</label>
+                            <select id="addRole" class="form-control" required>
+                                <option value="">请选择角色</option>
+                                <option value="student" selected>学生</option>
+                                <option value="team_member">队员</option>
+                                <option value="team_leader">队长</option>
+                                <option value="admin">管理员</option>
+                            </select>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addPhone">电话</label>
+                                    <input type="tel" id="addPhone" class="form-control" placeholder="请输入电话号码">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addEmail">邮箱</label>
+                                    <input type="email" id="addEmail" class="form-control" placeholder="请输入邮箱地址">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addDepartment">部门/院系</label>
+                                    <input type="text" id="addDepartment" class="form-control" placeholder="请输入部门或院系">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addStudentId">学号</label>
+                                    <input type="text" id="addStudentId" class="form-control" placeholder="请输入学号">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="addStatus">状态 *</label>
+                            <select id="addStatus" class="form-control" required>
+                                <option value="active" selected>活跃</option>
+                                <option value="inactive">未激活</option>
+                                <option value="banned">已禁用</option>
+                            </select>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal('addUserModal')">
+                                取消
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i> 添加用户
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- 添加队员模态框 -->
+        <div class="modal" id="addMemberModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">添加队员</h3>
+                    <button class="modal-close" onclick="closeModal('addMemberModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="addMemberForm">
+                        <div class="form-group">
+                            <label for="memberUsername">用户名 *</label>
+                            <input type="text" id="memberUsername" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="memberPassword">密码 *</label>
+                            <input type="password" id="memberPassword" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="memberRealName">真实姓名 *</label>
+                            <input type="text" id="memberRealName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="memberRole">角色 *</label>
+                            <select id="memberRole" class="form-control" required>
+                                <option value="team_member">队员</option>
+                                <option value="team_leader">队长</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="memberPhone">电话</label>
+                            <input type="tel" id="memberPhone" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="memberEmail">邮箱</label>
+                            <input type="email" id="memberEmail" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="memberDepartment">部门/院系</label>
+                            <input type="text" id="memberDepartment" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="memberStudentId">学号</label>
+                            <input type="text" id="memberStudentId" class="form-control">
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                onclick="closeModal('addMemberModal')">取消</button>
+                            <button type="submit" class="btn btn-primary">添加</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 编辑队员模态框 -->
+        <div class="modal" id="editMemberModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">编辑队员信息</h3>
+                    <button class="modal-close" onclick="closeModal('editMemberModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="editMemberForm">
+                        <input type="hidden" id="editMemberId">
+                        <div class="form-group">
+                            <label>用户名 *</label>
+                            <input type="text" id="editMemberUsername" class="form-control" required readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>真实姓名 *</label>
+                            <input type="text" id="editMemberRealName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>角色 *</label>
+                            <select id="editMemberRole" class="form-control" required>
+                                <option value="team_member">队员</option>
+                                <option value="team_leader">队长</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>电话</label>
+                            <input type="tel" id="editMemberPhone" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>邮箱</label>
+                            <input type="email" id="editMemberEmail" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>部门/院系</label>
+                            <input type="text" id="editMemberDepartment" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>学号</label>
+                            <input type="text" id="editMemberStudentId" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>新密码（留空则不修改）</label>
+                            <input type="password" id="editMemberPassword" class="form-control"
+                                autocomplete="new-password">
+                        </div>
+                        <div class="form-group">
+                            <label>状态 *</label>
+                            <select id="editMemberStatus" class="form-control" required>
+                                <option value="active">活跃</option>
+                                <option value="inactive">未激活</option>
+                                <option value="banned">已禁用</option>
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                onclick="closeModal('editMemberModal')">取消</button>
+                            <button type="submit" class="btn btn-primary">保存更改</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 新增猫咪模态框 -->
+        <div class="modal" id="addCatModal">
+            <div class="modal-content" style="max-width: 800px;">
+                <div class="modal-header">
+                    <h3 class="modal-title">新增猫咪</h3>
+                    <button class="modal-close" onclick="closeModal('addCatModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCatForm">
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label>猫咪名称 *</label>
+                                <input type="text" id="catName" class="form-control" required>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label>性别 *</label>
+                                <select id="catGender" class="form-control" required>
+                                    <option value="unknown">未知</option>
+                                    <option value="male">公猫</option>
+                                    <option value="female">母猫</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label>年龄</label>
+                                <input type="text" id="catAge" class="form-control">
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label>毛色</label>
+                                <input type="text" id="catColor" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label>健康状况 *</label>
+                                <select id="catHealth" class="form-control" required>
+                                    <option value="healthy">健康</option>
+                                    <option value="ill">生病</option>
+                                    <option value="recovering">康复中</option>
+                                    <option value="unknown">未知</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label>当前位置 *</label>
+                                <input type="text" id="catLocation" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>详细描述</label>
+                            <textarea id="catDescription" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>性格特点</label>
+                            <textarea id="catPersonality" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label>当前状态 *</label>
+                                <select id="catStatus" class="form-control" required>
+                                    <option value="in_campus">在校</option>
+                                    <option value="rescued">已救助</option>
+                                    <option value="adopted">已领养</option>
+                                    <option value="missing">失踪</option>
+                                    <option value="passed_away">已故</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label>绝育情况</label>
+                                <select id="catSterilization" class="form-control">
+                                    <option value="unknown">未知</option>
+                                    <option value="yes">已绝育</option>
+                                    <option value="no">未绝育</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label>疫苗接种</label>
+                                <select id="catVaccination" class="form-control">
+                                    <option value="unknown">未知</option>
+                                    <option value="vaccinated">已接种</option>
+                                    <option value="not_vaccinated">未接种</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                onclick="closeModal('addCatModal')">取消</button>
+                            <button type="submit" class="btn btn-primary">添加猫咪</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- 猫咪详情模态框 - 正确位置 -->
+        <div class="modal" id="catDetailModal">
+            <div class="modal-content" style="max-width: 1000px;">
+                <div class="modal-header">
+                    <h3 class="modal-title">猫咪详情</h3>
+                    <button class="modal-close" onclick="closeModal('catDetailModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="cat-detail-container" id="catDetailContent">
+                        <!-- 详情内容将在这里动态生成 -->
+                        <div class="loading-spinner" style="text-align: center; padding: 40px;">
+                            <div class="spinner"></div>
+                            <p>加载中...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div style="display: flex; justify-content: space-between; width: 100%;">
+                        <div>
+                            <button type="button" class="btn btn-secondary" onclick="closeModal('catDetailModal')">
+                                <i class="fas fa-times"></i> 关闭
+                            </button>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-primary" onclick="editSelectedCat()">
+                                <i class="fas fa-edit"></i> 编辑猫咪
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 删除确认模态框 -->
+        <div class="modal" id="deleteCatModal">
+            <div class="modal-content" style="max-width: 400px;">
+                <div class="modal-header">
+                    <h3>确认删除</h3>
+                    <button type="button" class="close" onclick="closeModal('deleteCatModal')">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="font-size: 48px; color: #f44336; margin-bottom: 20px;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h4 style="margin-bottom: 10px;">确定要删除这只猫咪吗？</h4>
+                        <p style="color: #666; margin-bottom: 10px;">此操作无法撤销，猫咪的所有记录将被永久删除。</p>
+                        <p><strong id="catToDeleteName"></strong></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('deleteCatModal')">取消</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmDeleteCat()">确认删除</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 上传照片模态框 -->
+        <div class="modal" id="uploadPhotoModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>上传猫咪照片</h3>
+                    <button class="modal-close" onclick="closeModal('uploadPhotoModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="uploadPhotoForm">
+                        <div class="form-group">
+                            <label>选择照片（可多选）</label>
+                            <!-- 确保这里的input有正确的ID -->
+                            <input type="file" id="uploadPhotos" name="photos" multiple accept="image/*"
+                                onchange="previewUploadPhotos()"
+                                style="display: block; margin: 10px 0; padding: 10px; border: 2px dashed #ccc; border-radius: 5px; cursor: pointer;">
+                            <small class="text-muted">支持 JPG, PNG, GIF 格式，单张不超过 5MB</small>
+                        </div>
+
+                        <div id="photoUploadPreviewContainer" style="display: none; margin: 15px 0;">
+                            <h5>照片预览 (<span id="uploadPhotoCount">0</span> 张)</h5>
+                            <div id="photoUploadPreviews"
+                                style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>照片描述（可选）</label>
+                            <textarea id="photoDescription" class="form-control" rows="3"
+                                placeholder="添加照片描述..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('uploadPhotoModal')">取消</button>
+                    <!-- 确保按钮调用正确的函数 -->
+                    <button type="button" class="btn btn-primary" onclick="uploadSelectedPhotos()" id="uploadPhotoBtn">
+                        <i class="fas fa-upload"></i> 上传照片
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 编辑猫咪模态框 -->
+        <div class="modal" id="editCatModal">
+            <div class="modal-content" style="max-width: 800px;">
+                <div class="modal-header">
+                    <h3 class="modal-title">编辑猫咪信息</h3>
+                    <button class="modal-close" onclick="closeModal('editCatModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="editCatForm">
+                        <input type="hidden" id="editCatId">
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label>猫咪名称 *</label>
+                                <input type="text" id="editCatName" class="form-control" required>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label>性别 *</label>
+                                <select id="editCatGender" class="form-control" required>
+                                    <option value="unknown">未知</option>
+                                    <option value="male">公猫</option>
+                                    <option value="female">母猫</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label>年龄</label>
+                                <input type="text" id="editCatAge" class="form-control">
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label>毛色</label>
+                                <input type="text" id="editCatColor" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label>健康状况 *</label>
+                                <select id="editCatHealthStatus" class="form-control" required>
+                                    <option value="healthy">健康</option>
+                                    <option value="ill">生病</option>
+                                    <option value="recovering">康复中</option>
+                                    <option value="unknown">未知</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label>当前位置 *</label>
+                                <input type="text" id="editCatLocation" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>详细描述</label>
+                            <textarea id="editCatDescription" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>性格特点</label>
+                            <textarea id="editCatPersonality" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label>当前状态 *</label>
+                                <select id="editCatCurrentStatus" class="form-control" required>
+                                    <option value="in_campus">在校</option>
+                                    <option value="rescued">已救助</option>
+                                    <option value="adopted">已领养</option>
+                                    <option value="missing">失踪</option>
+                                    <option value="passed_away">已故</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label>绝育情况</label>
+                                <select id="editCatSterilization" class="form-control">
+                                    <option value="unknown">未知</option>
+                                    <option value="yes">已绝育</option>
+                                    <option value="no">未绝育</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label>疫苗接种</label>
+                                <select id="editCatVaccination" class="form-control">
+                                    <option value="unknown">未知</option>
+                                    <option value="vaccinated">已接种</option>
+                                    <option value="not_vaccinated">未接种</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label>领养状态</label>
+                                <select id="editCatAdoptionStatus" class="form-control">
+                                    <option value="not_available">不可领养</option>
+                                    <option value="available">可领养</option>
+                                    <option value="pending">待定</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                onclick="closeModal('editCatModal')">取消</button>
+                            <button type="submit" class="btn btn-primary">保存更改</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- 分配任务模态框 -->
+        <div class="modal" id="assignTaskModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">分配任务</h3>
+                    <button class="modal-close" onclick="closeModal('assignTaskModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="assignTaskForm">
+                        <div class="form-group">
+                            <label for="taskTitle">任务标题 *</label>
+                            <input type="text" id="taskTitle" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskDescription">任务描述</label>
+                            <textarea id="taskDescription" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="taskType">任务类型 *</label>
+                                <select id="taskType" class="form-control" required>
+                                    <option value="rescue">救助</option>
+                                    <option value="feed">喂养</option>
+                                    <option value="care">护理</option>
+                                    <option value="vaccine">疫苗接种</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="taskPriority">优先级</label>
+                                <select id="taskPriority" class="form-control">
+                                    <option value="high">高</option>
+                                    <option value="medium" selected>中</option>
+                                    <option value="low">低</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="assignedTo">分配给 *</label>
+                                <select id="assignedTo" class="form-control" required>
+                                    <option value="">请选择队员</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="dueDate">截止时间</label>
+                                <input type="date" id="dueDate" class="form-control">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                onclick="closeModal('assignTaskModal')">取消</button>
+                            <button type="submit" class="btn btn-primary">分配任务</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 猫咪动态详情模态框 -->
+        <div id="catPostDetailModal" class="modal" style="display: none;">
+            <div class="modal-content" style="max-width: 800px;">
+                <div class="modal-header">
+                    <h4>猫咪动态详情</h4>
+                    <span class="close" onclick="closeModal('catPostDetailModal')">&times;</span>
+                </div>
+
+                <div class="modal-body">
+                    <!-- 基本信息卡片 -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5>📋 动态信息</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>动态ID：</strong> <span id="postDetailId">-</span></p>
+                                    <p><strong>发布人：</strong> <span id="postDetailAuthor">-</span></p>
+                                    <p><strong>联系电话：</strong> <span id="postDetailPhone">-</span></p>
+                                    <p><strong>发布时间：</strong> <span id="postDetailTime">-</span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>动态类型：</strong> <span id="postDetailType">-</span></p>
+                                    <p><strong>审核状态：</strong> <span id="postDetailStatus">-</span></p>
+                                    <p><strong>审核人：</strong> <span id="postDetailReviewer">-</span></p>
+                                    <p><strong>审核时间：</strong> <span id="postDetailReviewTime">-</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 猫咪信息卡片 -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5>🐱 猫咪信息</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 text-center">
+                                    <img id="postCatAvatar" src="${defaultCatImage}"
+                                        style="width: 120px; height: 120px; border-radius: 10px; object-fit: cover; border: 1px solid #eee;"
+                                        alt="猫咪头像">
+                                </div>
+                                <div class="col-md-9">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>猫咪名称：</strong> <span id="postCatName">-</span></p>
+                                            <p><strong>性别：</strong> <span id="postCatGender">-</span></p>
+                                            <p><strong>年龄：</strong> <span id="postCatAge">-</span></p>
+                                            <p><strong>毛色：</strong> <span id="postCatColor">-</span></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p><strong>健康状况：</strong> <span id="postCatHealth">-</span></p>
+                                            <p><strong>绝育情况：</strong> <span id="postCatSterilization">-</span></p>
+                                            <p><strong>疫苗接种：</strong> <span id="postCatVaccination">-</span></p>
+                                            <p><strong>当前位置：</strong> <span id="postCatLocation">-</span></p>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-2">
+                                        <div class="col-md-6">
+                                            <p><strong>当前状态：</strong> <span id="postCatStatus">-</span></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p><strong>性格特点：</strong> <span id="postCatPersonality">-</span></p>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-2">
+                                        <div class="col-12">
+                                            <p><strong>猫咪描述：</strong></p>
+                                            <div id="postCatDescription"
+                                                style="background: #f8f9fa; padding: 10px; border-radius: 4px; border: 1px solid #dee2e6;">
+                                                暂无描述
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 照片卡片 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>📸 照片 <small id="postPhotosCount">0</small> 张</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="postPhotosGrid" class="photos-grid"
+                                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px;">
+                                <p style="color: #999; grid-column: 1 / -1; text-align: center;">无照片</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 统计信息（可选） -->
+                    <div id="postStats" class="mt-3 text-center"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeModal('catPostDetailModal')">关闭</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 全屏图片查看模态框 -->
+        <div id="fullImageModal" class="modal" style="display: none; z-index: 9999;">
+            <div class="modal-content" style="max-width: 90%; max-height: 90%; background: transparent; border: none;">
+                <span class="close" onclick="closeModal('fullImageModal')"
+                    style="color: white; position: fixed; top: 20px; right: 40px; font-size: 40px;">&times;</span>
+                <img id="fullImageView" src=""
+                    style="width: 100%; height: auto; max-height: 80vh; object-fit: contain;">
+            </div>
+        </div>
+
+        <!-- 批量操作模态框 -->
+        <div class="modal" id="batchActionModal">
+            <div class="modal-content" style="max-width: 500px;">
+                <div class="modal-header">
+                    <h3>批量操作</h3>
+                    <button class="modal-close" onclick="closeModal('batchActionModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">选择操作：</label>
+                        <select id="batchAction" class="form-control"
+                            style="padding: 10px; border: 1px solid #ddd; border-radius: 4px; width: 100%;">
+                            <option value="approve">批量通过</option>
+                            <option value="reject">批量拒绝</option>
+                            <option value="delete">批量删除</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">操作原因：</label>
+                        <textarea id="batchReason" class="form-control" rows="3" placeholder="请输入操作原因..."
+                            style="padding: 10px; border: 1px solid #ddd; border-radius: 4px; width: 100%; resize: vertical;"></textarea>
+                    </div>
+                    <div class="selected-count"
+                        style="padding: 10px; background: #f0f8ff; border-radius: 4px; margin-bottom: 15px;">
+                        <span style="font-weight: 500;">已选择 <span id="selectedPostsCount"
+                                style="color: #007bff;">0</span>
+                            条动态</span>
+                    </div>
+                    <div style="color: #666; font-size: 13px; line-height: 1.5;">
+                        <p>⚠️ 注意：</p>
+                        <ul style="margin: 5px 0 0 15px; padding: 0;">
+                            <li>批量操作将应用到所有选中的待审核动态</li>
+                            <li>操作后将向发布者发送通知</li>
+                            <li>删除操作会将动态标记为已删除状态</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer"
+                    style="display: flex; justify-content: flex-end; gap: 10px; padding: 20px; border-top: 1px solid #eee;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('batchActionModal')"
+                        style="padding: 10px 20px; border: 1px solid #ddd; background: white; border-radius: 4px; cursor: pointer;">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="confirmBatchAction()"
+                        style="padding: 10px 20px; border: none; background: #007bff; color: white; border-radius: 4px; cursor: pointer;">确认执行</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 全屏查看图片模态框 -->
+        <div class="modal" id="fullImageModal" style="background: rgba(0,0,0,0.9);">
+            <div class="modal-content"
+                style="background: transparent; border: none; max-width: 90vw; max-height: 90vh;">
+                <div class="modal-header" style="background: transparent; border: none;">
+                    <button class="modal-close" onclick="closeModal('fullImageModal')"
+                        style="color: white; font-size: 30px; background: transparent; border: none;">×</button>
+                </div>
+                <div class="modal-body" style="text-align: center;">
+                    <img id="fullImageView" src="" alt="全屏图片"
+                        style="max-width: 100%; max-height: 70vh; object-fit: contain;">
+                </div>
+            </div>
+        </div>
+
+        <!-- 发布通知模态框 -->
+        <div class="modal" id="addNotificationModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">发布通知</h3>
+                    <button class="modal-close" onclick="closeModal('addNotificationModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="addNotificationForm">
+                        <div class="form-group">
+                            <label for="notificationTitle">通知标题 *</label>
+                            <input type="text" id="notificationTitle" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="notificationContent">通知内容 *</label>
+                            <textarea id="notificationContent" class="form-control" rows="4" required></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="notificationType">通知类型 *</label>
+                                <select id="notificationType" class="form-control" required>
+                                    <option value="system">系统通知</option>
+                                    <option value="reminder">提醒</option>
+                                    <option value="alert">警报</option>
+                                    <option value="info">信息</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="notificationTarget">目标用户 *</label>
+                                <select id="notificationTarget" class="form-control" required>
+                                    <option value="all">所有用户</option>
+                                    <option value="student">学生</option>
+                                    <option value="team_member">队员</option>
+                                    <option value="team_leader">队长</option>
+                                    <option value="admin">管理员</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="notificationUrgent">紧急程度</label>
+                            <select id="notificationUrgent" class="form-control">
+                                <option value="false">普通</option>
+                                <option value="true">紧急</option>
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                onclick="closeModal('addNotificationModal')">取消</button>
+                            <button type="submit" class="btn btn-primary">发布通知</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 编辑通知模态框 -->
+        <div class="modal" id="editNotificationModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">编辑通知</h3>
+                    <button class="modal-close" onclick="closeModal('editNotificationModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="editNotificationForm">
+                        <input type="hidden" id="editNotificationId">
+                        <div class="form-group">
+                            <label for="editNotificationTitle">通知标题 *</label>
+                            <input type="text" id="editNotificationTitle" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editNotificationContent">通知内容 *</label>
+                            <textarea id="editNotificationContent" class="form-control" rows="4" required></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="editNotificationType">通知类型 *</label>
+                                <select id="editNotificationType" class="form-control" required>
+                                    <option value="system">系统通知</option>
+                                    <option value="reminder">提醒</option>
+                                    <option value="alert">警报</option>
+                                    <option value="info">信息</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="editNotificationTarget">目标用户 *</label>
+                                <select id="editNotificationTarget" class="form-control" required>
+                                    <option value="all">所有用户</option>
+                                    <option value="student">学生</option>
+                                    <option value="team_member">队员</option>
+                                    <option value="team_leader">队长</option>
+                                    <option value="admin">管理员</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="editNotificationUrgent">紧急程度</label>
+                            <select id="editNotificationUrgent" class="form-control">
+                                <option value="false">普通</option>
+                                <option value="true">紧急</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editNotificationStatus">状态</label>
+                            <select id="editNotificationStatus" class="form-control">
+                                <option value="active">活跃</option>
+                                <option value="inactive">已关闭</option>
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                onclick="closeModal('editNotificationModal')">取消</button>
+                            <button type="submit" class="btn btn-primary">更新通知</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 查看反馈详情模态框 -->
+        <div class="modal" id="viewFeedbackModal">
+            <div class="modal-content" style="max-width: 800px;">
+                <div class="modal-header">
+                    <h3 class="modal-title">领养反馈详情</h3>
+                    <button class="modal-close" onclick="closeModal('viewFeedbackModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="viewFeedbackId">
+
+                    <div class="info-section"
+                        style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                        <h4>基本信息</h4>
+                        <div class="info-row">
+                            <span class="info-label">反馈周期：</span>
+                            <span id="feedbackPeriodDisplay" class="info-value">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">猫咪：</span>
+                            <span id="feedbackCatDisplay" class="info-value">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">领养人：</span>
+                            <span id="feedbackAdopterDisplay" class="info-value">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">提交时间：</span>
+                            <span id="feedbackTimeDisplay" class="info-value">-</span>
+                        </div>
+                    </div>
+
+                    <div class="feedback-details">
+                        <div class="form-group">
+                            <label>健康状况</label>
+                            <div class="info-box">
+                                <p id="feedbackHealthDisplay">未报告</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>详细描述</label>
+                            <div class="info-box">
+                                <p id="feedbackDescriptionDisplay">未描述</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>照片/视频</label>
+                            <div class="info-box" id="feedbackMediaDisplay">
+                                <p style="color: #999;">无图片或视频</p>
+                            </div>
+                        </div>
+
+                        <!-- 审核意见（仅队长可填写） -->
+                        <div class="form-group">
+                            <label>审核意见</label>
+                            <textarea id="feedbackReviewComment" class="form-control" rows="3"
+                                placeholder="填写审核意见..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                        onclick="closeModal('viewFeedbackModal')">关闭</button>
+                    <button type="button" class="btn btn-primary" onclick="submitFeedbackReview()">保存审核意见</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 领养审核模态框 - 增强版 -->
+        <div class="modal" id="reviewAdoptionModal">
+            <div class="modal-content" style="max-width: 900px;">
+                <div class="modal-header">
+                    <h3 class="modal-title">审核领养申请</h3>
+                    <button class="modal-close" onclick="closeModal('reviewAdoptionModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <!-- 基本信息卡片 -->
+                    <div class="info-card" style="margin-bottom: 20px;">
+                        <h4 class="card-title">基本信息</h4>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">申请ID：</span>
+                                <span id="adoptionIdDisplay" class="info-value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">申请人：</span>
+                                <span id="adoptionApplicantDisplay" class="info-value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">联系电话：</span>
+                                <span id="adoptionPhoneDisplay" class="info-value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">邮箱：</span>
+                                <span id="adoptionEmailDisplay" class="info-value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">申请时间：</span>
+                                <span id="adoptionTimeDisplay" class="info-value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">申请状态：</span>
+                                <span id="adoptionStatusDisplay" class="info-value">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 猫咪信息卡片 -->
+                    <div class="info-card" style="margin-bottom: 20px;">
+                        <h4 class="card-title">猫咪信息</h4>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">猫咪名称：</span>
+                                <span id="adoptionCatDisplay" class="info-value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">毛色：</span>
+                                <span id="catColorDisplay" class="info-value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">年龄：</span>
+                                <span id="catAgeDisplay" class="info-value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">健康状况：</span>
+                                <span id="catHealthDisplay" class="info-value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">当前状态：</span>
+                                <span id="catStatusDisplay" class="info-value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">猫咪描述：</span>
+                                <span id="catDescriptionDisplay" class="info-value">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="reviewAdoptionForm">
+                        <input type="hidden" id="reviewAdoptionId">
+
+                        <!-- 申请理由 -->
+                        <div class="form-group">
+                            <label>申请理由</label>
+                            <div class="info-box">
+                                <p id="applicationTextDisplay" class="text-content">未提供</p>
+                            </div>
+                        </div>
+
+                        <!-- 居住条件 -->
+                        <div class="form-group">
+                            <label>居住条件</label>
+                            <div class="info-box">
+                                <p id="livingConditionsDisplay" class="text-content">未提供</p>
+                            </div>
+                        </div>
+
+                        <!-- 养宠经验 -->
+                        <div class="form-group">
+                            <label>养宠经验</label>
+                            <div class="info-box">
+                                <p id="experienceDisplay" class="text-content">未提供</p>
+                            </div>
+                        </div>
+
+                        <!-- 证明材料 -->
+                        <div class="form-group">
+                            <label>证明材料</label>
+                            <div class="info-box" id="proofPhotosContainer">
+                                <p id="proofPhotosDisplay">无证明材料</p>
+                            </div>
+                        </div>
+
+                        <!-- 审核决策 -->
+                        <div class="form-section">
+                            <h4>审核决策</h4>
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <button class="btn btn-success btn-sm" onclick="openReviewModal(${application.id})">
+                                        审核决定
+                                    </button>
+                                    <select id="reviewDecision" class="form-control" required>
+                                        <option value="">请选择</option>
+                                        <option value="approved">通过</option>
+                                        <option value="rejected">拒绝</option>
+                                        <option value="reviewing">需要补充材料</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>审核人</label>
+                                    <input type="text" id="reviewerDisplay" class="form-control" readonly
+                                        value="当前登录队长">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>审核意见 *</label>
+                                <textarea id="reviewFeedback" class="form-control" rows="4" required
+                                    placeholder="请详细填写审核意见..."></textarea>
+                                <small class="form-text text-muted">审核意见将发送给申请人</small>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                onclick="closeModal('reviewAdoptionModal')">取消</button>
+                            <button type="submit" class="btn btn-primary">提交审核</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script src="/js/auth.js"></script>
+        <script src="/js/admin.js"></script>
+
+        <script>
+            // 页面加载时初始化
+            document.addEventListener('DOMContentLoaded', function () {
+                console.log('队长工作台初始化开始...');
+
+                // 默认只显示工作台
+                showSection('dashboard');
+
+                // 隐藏所有其他模块的内容
+                const allSections = document.querySelectorAll('.section');
+                allSections.forEach(section => {
+                    section.classList.remove('active');
+                });
+
+                // 激活工作台
+                const dashboardSection = document.getElementById('dashboardSection');
+                if (dashboardSection) {
+                    dashboardSection.classList.add('active');
+                }
+
+                // 更新菜单激活状态
+                const menuItems = document.querySelectorAll('.menu-item');
+                menuItems.forEach(item => {
+                    item.classList.remove('active');
+                    if (item.dataset.section === 'dashboard') {
+                        item.classList.add('active');
+                    }
+                });
+
+                // 绑定菜单点击事件
+                menuItems.forEach(item => {
+                    item.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        const section = this.dataset.section;
+                        if (section) {
+                            showSection(section);
+                        }
+                    });
+                });
+
+                // 加载数据
+                loadDashboardData();
+                loadRecentRescueTasks();
+                loadRecentAdoptions();
+            });
+
+            // 显示指定模块
+            function showSection(sectionId) {
+                console.log('显示页面:', sectionId);
+
+                // 隐藏所有模块
+                const allSections = document.querySelectorAll('.section');
+                allSections.forEach(section => {
+                    section.classList.remove('active');
+                });
+
+                // 显示指定模块
+                const targetSection = document.getElementById(sectionId + 'Section');
+                if (targetSection) {
+                    targetSection.classList.add('active');
+                } else {
+                    // 如果找不到对应模块，显示工作台
+                    const dashboardSection = document.getElementById('dashboardSection');
+                    if (dashboardSection) {
+                        dashboardSection.classList.add('active');
+                    }
+                }
+
+                // 更新菜单激活状态
+                const menuItems = document.querySelectorAll('.menu-item');
+                menuItems.forEach(item => {
+                    item.classList.remove('active');
+                    if (item.dataset.section === sectionId) {
+                        item.classList.add('active');
+                    }
+                });
+
+                // 更新标题
+                updateSectionTitle(sectionId);
+
+                // 加载对应数据
+                loadSectionData(sectionId);
+            }
+
+            // 更新模块标题
+            function updateSectionTitle(sectionId) {
+                const titleMap = {
+                    'dashboard': '工作台',
+                    'members': '队员管理',
+                    'all-users': '用户列表',
+                    'member-tasks': '任务分配',
+                    'cats': '猫咪信息管理',
+                    'cat-cards': '猫咪信息卡编辑',
+                    'rescue-tasks': '救助任务管理',
+                    'adoption-review': '领养申请审核',
+                    'adoption-tracking': '领养跟踪管理',
+                    'abnormal-alerts': '异常提醒',
+                    'notifications': '系统通知管理',
+                    'cat-posts': '猫咪动态管理'
+                };
+
+                const subtitleMap = {
+                    'dashboard': '欢迎回来，队长',
+                    'members': '管理爱猫小队队员信息',
+                    'all-users': '管理所有用户信息',
+                    'member-tasks': '分配和管理队员任务',
+                    'cats': '查看和管理猫咪信息',
+                    'cat-cards': '编辑和更新猫咪信息卡',
+                    'rescue-tasks': '管理和分配救助任务',
+                    'adoption-review': '审核用户的领养申请',
+                    'adoption-tracking': '跟踪已领养猫咪的后续情况',
+                    'abnormal-alerts': '处理和响应系统异常提醒',
+                    'notifications': '发布和管理系统通知',
+                    'cat-posts': '审核和管理用户发布的猫咪动态'
+                };
+
+                const titleElement = document.getElementById('contentTitle');
+                const subtitleElement = document.getElementById('contentSubtitle');
+
+                if (titleElement) {
+                    titleElement.textContent = titleMap[sectionId] || '工作台';
+                }
+
+                if (subtitleElement) {
+                    subtitleElement.textContent = subtitleMap[sectionId] || '欢迎使用管理员工作台';
+                }
+            }
+
+            // 加载模块数据
+            function loadSectionData(sectionId) {
+                console.log('加载页面数据:', sectionId);
+
+                // 使用小的延迟确保页面切换动画完成
+                setTimeout(() => {
+                    switch (sectionId) {
+                        case 'dashboard':
+                            loadDashboardData();
+                            break;
+                        case 'members':
+                            loadMembers();
+                            break;
+                        case 'all-users':
+                            loadAllUsers();
+                            break;
+                        case 'cats':
+                            loadCatsData();
+                            break;
+                        case 'cat-cards':
+                            loadCatCards();
+                            break;
+                        case 'rescue-tasks':
+                            // 调用重命名后的函数
+                            loadRescueTasksData();
+                            break;
+                        case 'adoption-review':
+                            loadAdoptionReviews();
+                            break;
+                        case 'adoption-tracking': // 添加领养跟踪
+                            loadAdoptionFeedbacks();
+                            break;
+                        case 'abnormal-alerts':
+                            loadAbnormalAlerts();
+                            break;
+                        case 'notifications':
+                            loadNotifications();
+                            break;
+                        case 'cat-posts':
+                            loadCatPosts();
+                            break;
+                    }
+                }, 50);
+            }
+
+            // 侧边栏切换
+            function toggleSidebar() {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar) {
+                    sidebar.classList.toggle('collapsed');
+                }
+            }
+
+            // 用户菜单
+            function toggleUserMenu() {
+                if (confirm('确定要退出登录吗？')) {
+                    logout();
+                }
+            }
+        </script>
+</body>
+
+</html>

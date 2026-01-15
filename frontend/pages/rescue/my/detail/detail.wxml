@@ -1,0 +1,132 @@
+<!-- pages/rescue/my/detail/detail.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <text class="nav-icon">←</text>
+    </view>
+    <text class="nav-title">救助申请详情</text>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 内容区域 -->
+  <scroll-view class="content-container" scroll-y enable-back-to-top>
+    <!-- 状态卡片 -->
+    <view class="status-card">
+      <view class="status-header">
+        <text class="status-title">申请状态</text>
+        <view class="status-badge status-{{application.status}}">
+          {{statusMap[application.status].text}}
+        </view>
+      </view>
+      
+      <view class="status-details">
+        <view class="status-item">
+          <text class="status-label">紧急程度</text>
+          <view class="urgency-badge urgency-{{application.urgency_level}}">
+            {{urgencyMap[application.urgency_level].text}}
+          </view>
+        </view>
+        
+        <view class="status-item">
+          <text class="status-label">申请时间</text>
+          <text class="status-value">{{formatTime(application.created_at)}}</text>
+        </view>
+        
+        <view class="status-item" wx:if="{{application.assigned_to_name}}">
+          <text class="status-label">处理人</text>
+          <text class="status-value">{{application.assigned_to_name}}</text>
+        </view>
+        
+        <view class="status-item" wx:if="{{application.updated_at}}">
+          <text class="status-label">最后更新</text>
+          <text class="status-value">{{formatTime(application.updated_at)}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 猫咪信息 -->
+    <view class="info-card">
+      <view class="card-title">猫咪信息</view>
+      
+      <view class="info-item">
+        <text class="info-label">猫咪名称/特征</text>
+        <text class="info-value">{{application.cat_name || application.cat_description || '未描述'}}</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">发现位置</text>
+        <text class="info-value">{{application.location || '未提供位置'}}</text>
+      </view>
+    </view>
+
+    <!-- 情况描述 -->
+    <view class="info-card">
+      <view class="card-title">情况描述</view>
+      <view class="situation-content">
+        <text>{{application.situation || '未提供详细描述'}}</text>
+      </view>
+      
+      <view class="info-item" wx:if="{{application.cat_description}}">
+        <text class="info-label">补充信息</text>
+        <text class="info-value">{{application.cat_description}}</text>
+      </view>
+    </view>
+
+    <!-- 照片证据 -->
+    <view class="info-card" wx:if="{{application.photos && application.photos.length > 0}}">
+      <view class="card-title">照片证据 ({{application.photos.length}}张)</view>
+      
+      <view class="photos-grid">
+        <view 
+          class="photo-item" 
+          wx:for="{{application.photos}}" 
+          wx:key="index"
+          data-index="{{index}}"
+          data-url="{{item}}"
+          bindtap="previewPhoto"
+        >
+          <image 
+            class="photo-image" 
+            src="{{item}}" 
+            mode="aspectFill"
+          ></image>
+        </view>
+      </view>
+    </view>
+
+    <!-- 处理反馈 -->
+    <view class="info-card" wx:if="{{application.feedback}}">
+      <view class="card-title">处理反馈</view>
+      <view class="feedback-content">
+        <text>{{application.feedback}}</text>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-buttons" wx:if="{{application.status === 'pending'}}">
+      <button 
+        class="action-btn edit-btn" 
+        bindtap="editApplication"
+      >
+        ✏️ 编辑申请
+      </button>
+      
+      <button 
+        class="action-btn cancel-btn" 
+        bindtap="cancelApplication"
+      >
+        ❌ 取消申请
+      </button>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading" wx:if="{{loading}}">
+      <view class="spinner"></view>
+      <text>加载中...</text>
+    </view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

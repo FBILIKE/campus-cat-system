@@ -1,0 +1,88 @@
+<!-- pages/adoption/track-detail/detail.wxml -->
+<view class="page">
+  <!-- 标题栏 -->
+  <view class="header">
+    <view class="back-btn" bindtap="goBack">返回</view>
+    <text class="title">领养详情</text>
+    <view class="placeholder"></view>
+  </view>
+
+  <!-- 主要内容 -->
+  <scroll-view class="content" scroll-y>
+    <!-- 猫咪信息 -->
+    <view class="card">
+      <view class="card-title">猫咪信息</view>
+      <view class="cat-info">
+        <image class="avatar" src="{{adoption.cat_avatar || '/images/default-cat.jpg'}}"></image>
+        <view class="info">
+          <text class="name">{{adoption.cat_name || '未命名猫咪'}}</text>
+          <text class="item" wx:if="{{adoption.cat_color}}">毛色：{{adoption.cat_color}}</text>
+          <text class="item" wx:if="{{adoption.cat_age}}">年龄：{{adoption.cat_age}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 领养人信息 -->
+    <view class="card">
+      <view class="card-title">领养人信息</view>
+      <view class="user-info">
+        <view class="avatar-box" wx:if="{{adoption.user_avatar}}">
+          <image class="avatar" src="{{adoption.user_avatar}}"></image>
+        </view>
+        <view class="info">
+          <text class="name">{{adoption.user_name || '未知用户'}}</text>
+          <text class="item" wx:if="{{adoption.user_phone}}">电话：{{adoption.user_phone}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 领养信息 -->
+    <view class="card">
+      <view class="card-title">领养信息</view>
+      <view class="info-grid">
+        <view class="info-item">
+          <text class="label">领养时间</text>
+          <text class="value">{{adoption.adoption_time || '未知'}}</text>
+        </view>
+        <view class="info-item">
+          <text class="label">已领养月数</text>
+          <text class="value">{{adoption.months_adopted || 1}}个月</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 最近反馈 -->
+    <view class="card" wx:if="{{adoption.last_feedback}}">
+      <view class="card-title">最近反馈</view>
+      <view class="feedback-item">
+        <view class="feedback-header">
+          <text class="month">{{adoption.last_feedback.year}}年{{adoption.last_feedback.month}}月</text>
+          <text class="time">{{formatTime(adoption.last_feedback.submitted_at || adoption.last_feedback.created_at)}}</text>
+        </view>
+        <text class="desc" wx:if="{{adoption.last_feedback.description}}">{{adoption.last_feedback.description}}</text>
+        <text class="desc" wx:else>无描述</text>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="actions">
+      <button class="btn primary" bindtap="viewFeedbackList">查看所有反馈</button>
+      <button 
+        class="btn success" 
+        wx:if="{{isAdopter}}"
+        bindtap="addFeedback"
+      >
+        提交反馈
+      </button>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading" wx:if="{{loading}}">
+      <view class="spinner"></view>
+      <text>加载中...</text>
+    </view>
+
+    <!-- 底部空间 -->
+    <view class="bottom-space"></view>
+  </scroll-view>
+</view>

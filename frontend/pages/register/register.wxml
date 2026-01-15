@@ -1,0 +1,172 @@
+<view class="register-container">
+  <!-- 头部 -->
+  <view class="header">
+    <view class="title">校园猫咪社区注册</view>
+    <view class="subtitle">加入我们，一起关爱校园猫咪</view>
+  </view>
+
+  <!-- 注册表单 -->
+  <form bindsubmit="handleRegister">
+    <!-- 用户名/学号 -->
+    <view class="form-item">
+      <view class="label">学号/工号 <text class="required">*</text></view>
+      <input 
+        name="username" 
+        type="text" 
+        placeholder="请输入学号或工号" 
+        value="{{formData.username}}"
+        bindinput="onInputChange"
+        data-field="username"
+      />
+      <view class="error" wx:if="{{errors.username}}">{{errors.username}}</view>
+    </view>
+
+    <!-- 密码 -->
+    <view class="form-item">
+      <view class="label">密码 <text class="required">*</text></view>
+      <input 
+        name="password" 
+        password 
+        placeholder="请输入密码(6-20位)" 
+        value="{{formData.password}}"
+        bindinput="onInputChange"
+        data-field="password"
+      />
+      <view class="error" wx:if="{{errors.password}}">{{errors.password}}</view>
+    </view>
+
+    <!-- 确认密码 -->
+    <view class="form-item">
+      <view class="label">确认密码 <text class="required">*</text></view>
+      <input 
+        name="confirmPassword" 
+        password 
+        placeholder="请再次输入密码" 
+        value="{{formData.confirmPassword}}"
+        bindinput="onInputChange"
+        data-field="confirmPassword"
+      />
+      <view class="error" wx:if="{{errors.confirmPassword}}">{{errors.confirmPassword}}</view>
+    </view>
+
+    <!-- 真实姓名 -->
+    <view class="form-item">
+      <view class="label">真实姓名 <text class="required">*</text></view>
+      <input 
+        name="realName" 
+        type="text" 
+        placeholder="请输入真实姓名" 
+        value="{{formData.realName}}"
+        bindinput="onInputChange"
+        data-field="realName"
+      />
+      <view class="error" wx:if="{{errors.realName}}">{{errors.realName}}</view>
+    </view>
+
+    <!-- 手机号 -->
+    <view class="form-item">
+      <view class="label">手机号 <text class="required">*</text></view>
+      <input 
+        name="phone" 
+        type="number" 
+        placeholder="请输入手机号" 
+        value="{{formData.phone}}"
+        bindinput="onInputChange"
+        data-field="phone"
+      />
+      <view class="error" wx:if="{{errors.phone}}">{{errors.phone}}</view>
+    </view>
+
+    <!-- 邮箱 -->
+    <view class="form-item">
+      <view class="label">邮箱</view>
+      <input 
+        name="email" 
+        type="email" 
+        placeholder="请输入邮箱" 
+        value="{{formData.email}}"
+        bindinput="onInputChange"
+        data-field="email"
+      />
+      <view class="error" wx:if="{{errors.email}}">{{errors.email}}</view>
+    </view>
+
+    <!-- 院系/部门 -->
+    <view class="form-item">
+      <view class="label">院系/部门</view>
+      <input 
+        name="department" 
+        type="text" 
+        placeholder="请输入所在院系或部门" 
+        value="{{formData.department}}"
+        bindinput="onInputChange"
+        data-field="department"
+      />
+    </view>
+
+    <!-- 角色选择 -->
+    <view class="form-item">
+      <view class="label">注册身份 <text class="required">*</text></view>
+      <view class="role-options">
+        <view 
+          class="role-option {{formData.role === 'student' ? 'active' : ''}}"
+          bindtap="selectRole"
+          data-role="student"
+        >
+          <view class="role-icon">👨‍🎓</view>
+          <view class="role-name">学生</view>
+          <view class="role-desc">普通用户</view>
+        </view>
+        
+        <view 
+          class="role-option {{formData.role === 'team_member' ? 'active' : ''}}"
+          bindtap="selectRole"
+          data-role="team_member"
+        >
+          <view class="role-icon">👨‍⚕️</view>
+          <view class="role-name">队员</view>
+          <view class="role-desc">救援队成员</view>
+        </view>
+      </view>
+      <view class="role-hint">注：队员身份需要管理员审核</view>
+    </view>
+
+    <!-- 协议 -->
+    <view class="agreement">
+      <checkbox 
+        checked="{{agreed}}"
+        bindchange="onAgreementChange"
+      />
+      <text class="agreement-text">
+        我已阅读并同意
+        <text class="link" bindtap="navigateToAgreement">《用户协议》</text>
+        和
+        <text class="link" bindtap="navigateToPrivacy">《隐私政策》</text>
+      </text>
+    </view>
+
+    <!-- 注册按钮 -->
+    <button 
+      form-type="submit" 
+      class="register-btn" 
+      disabled="{{!agreed || isLoading}}"
+      loading="{{isLoading}}"
+    >
+      注册
+    </button>
+
+    <!-- 登录链接 -->
+    <view class="login-link">
+      已有账号？
+      <text class="link" bindtap="navigateToLogin">立即登录</text>
+    </view>
+  </form>
+
+  <!-- 加载遮罩 -->
+  <view class="loading-mask" wx:if="{{isLoading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <view class="loading-text">注册中...</view>
+    </view>
+  </view>
+</view>

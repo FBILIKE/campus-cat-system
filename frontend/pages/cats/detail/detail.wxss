@@ -1,0 +1,455 @@
+/* pages/cats/detail/detail.wxss - 简洁美观版 */
+.page-container {
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+/* 导航栏 */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 30rpx;
+  background: #fff;
+  border-bottom: 1rpx solid #f0f0f0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.nav-left, .nav-right {
+  display: flex;
+  align-items: center;
+}
+
+.nav-icon {
+  font-size: 40rpx;
+  color: #333;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #333;
+  flex: 1;
+  text-align: center;
+}
+
+.edit-btn {
+  padding: 8rpx;
+}
+
+.edit-icon {
+  font-size: 36rpx;
+  color: #666;
+}
+
+/* 猫咪照片 */
+.cat-photo-container {
+  position: relative;
+  width: 100%;
+  height: 500rpx;
+  margin-top: 88rpx;
+  overflow: hidden;
+}
+
+.cat-main-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-indicator {
+  position: absolute;
+  bottom: 20rpx;
+  right: 20rpx;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.photo-count {
+  color: #fff;
+  font-size: 24rpx;
+}
+
+.favorite-btn {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  width: 60rpx;
+  height: 60rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.favorite-btn.active {
+  background: #ff6b6b;
+}
+
+.heart-icon {
+  font-size: 32rpx;
+}
+
+.favorite-btn.active .heart-icon {
+  color: #fff;
+}
+
+/* 基本信息区域 */
+.info-section {
+  background: #fff;
+  padding: 40rpx 30rpx 30rpx;
+  margin-bottom: 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.name-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25rpx;
+}
+
+.cat-name {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #333;
+  flex: 1;
+}
+
+.status-badge {
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+  min-width: 80rpx;
+}
+
+.status-text {
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.basic-info-row {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 25rpx;
+  padding: 20rpx 0;
+  border-top: 1rpx solid #f5f5f5;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 20rpx;
+}
+
+.info-icon {
+  font-size: 32rpx;
+  margin-bottom: 8rpx;
+}
+
+.info-text {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.location-row {
+  display: flex;
+  align-items: center;
+  padding: 15rpx 0;
+  border-top: 1rpx solid #f5f5f5;
+}
+
+.location-icon {
+  font-size: 24rpx;
+  margin-right: 10rpx;
+  color: #666;
+}
+
+.location-text {
+  font-size: 26rpx;
+  color: #333;
+  flex: 1;
+}
+
+/* 卡片通用样式 */
+.health-card,
+.adoption-card,
+.personality-card,
+.description-card,
+.history-card {
+  background: #fff;
+  margin: 0 30rpx 20rpx;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.04);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 25rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.card-icon {
+  font-size: 32rpx;
+  margin-right: 15rpx;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 健康卡片 */
+.health-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25rpx;
+}
+
+.status-label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.status-value {
+  display: flex;
+  align-items: center;
+}
+
+.value-text {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+  margin-right: 10rpx;
+}
+
+.status-emoji {
+  font-size: 28rpx;
+}
+
+.health-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25rpx;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+}
+
+.detail-icon {
+  font-size: 32rpx;
+  margin-bottom: 8rpx;
+}
+
+.detail-label {
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 5rpx;
+}
+
+.detail-value {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 领养卡片 */
+.adoption-status {
+  margin-bottom: 30rpx;
+}
+
+.adoption-actions {
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f5f5f5;
+}
+
+.adoption-btn {
+  width: 100%;
+  height: 80rpx;
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  border-radius: 40rpx;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.adoption-btn::after {
+  border: none;
+}
+
+.btn-hover {
+  opacity: 0.9;
+}
+
+.btn-icon {
+  font-size: 32rpx;
+  margin-right: 10rpx;
+}
+
+.btn-text {
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 500;
+}
+
+/* 性格和描述卡片 */
+.card-content {
+  padding: 20rpx 0;
+}
+
+.personality-text,
+.description-text {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.6;
+  text-align: justify;
+}
+
+/* 历史卡片 */
+.history-items {
+  padding: 20rpx 0 10rpx;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.history-icon {
+  font-size: 28rpx;
+  margin-right: 15rpx;
+  width: 40rpx;
+  color: #666;
+}
+
+.history-label {
+  font-size: 26rpx;
+  color: #999;
+  width: 140rpx;
+}
+
+.history-value {
+  font-size: 26rpx;
+  color: #333;
+  flex: 1;
+}
+
+/* 底部操作按钮 */
+.bottom-actions {
+  padding: 20rpx 30rpx;
+  background: white;
+  border-top: 1rpx solid #f0f0f0;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.action-row {
+  display: flex;
+  justify-content: center;
+}
+
+.rescue-btn {
+  flex: 1;
+  max-width: 400rpx;
+  background: #ff6b6b;
+  color: white;
+  border-radius: 50rpx;
+  height: 80rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+}
+
+.rescue-btn::after {
+  border: none;
+}
+
+.rescue-btn[disabled] {
+  background: #ccc;
+  color: #999;
+}
+
+.rescue-btn:not([disabled]):active {
+  background: #ff5252;
+}
+
+/* 加载状态 */
+.loading-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.loading-spinner {
+  font-size: 60rpx;
+  margin-bottom: 20rpx;
+  animation: bounce 1.5s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20rpx); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 安全间距 */
+.safe-bottom {
+  height: 200rpx;
+}
+/* 添加轮播样式 */
+.cat-photo-swiper {
+  width: 100%;
+  height: 500rpx;
+}
+
+.cat-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

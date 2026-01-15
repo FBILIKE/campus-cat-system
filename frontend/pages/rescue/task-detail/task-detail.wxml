@@ -1,0 +1,172 @@
+<!-- pages/rescue/task-detail/task-detail.wxml -->
+<view class="container">
+  <!-- 头部 -->
+  <view class="header">
+    <view class="header-back" bindtap="goBack">
+      <text class="back-icon">⬅️</text>
+      <text class="back-text">返回</text>
+    </view>
+    <text class="header-title">{{task && task.type === 'rescue' ? '救助详情' : '任务详情'}}</text>
+    <view class="header-refresh" bindtap="onRefresh" wx:if="{{task && task.isMock}}">
+      <text>🔄</text>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading" wx:if="{{loading}}">
+    <view class="loading-content">
+      <text>加载中...</text>
+    </view>
+  </view>
+
+  <!-- 任务详情 -->
+  <scroll-view class="content" scroll-y wx:else>
+    <view wx:if="{{task}}" class="task-container">
+      <!-- 模拟数据提示 -->
+      <view class="mock-notice" wx:if="{{task.isMock}}">
+        <text>⚠️ 当前显示的是模拟数据，请检查后端API连接</text>
+      </view>
+      
+      <!-- 状态卡片 -->
+      <view class="status-card" style="background-color: {{task.statusBgColor}};">
+        <view class="status-header">
+          <view class="status-tag" style="color: {{task.statusColor}};">
+            {{task.statusText}}
+          </view>
+          <text class="task-id">#{{task.id}}</text>
+        </view>
+        
+        <text class="task-title">{{task.title || '无标题'}}</text>
+        
+        <view class="task-info">
+          <!-- 猫咪信息 -->
+          <view class="info-row" wx:if="{{task.cat_name}}">
+            <text class="info-label">🐱 猫咪名称：</text>
+            <text class="info-value">{{task.cat_name}}</text>
+          </view>
+          
+          <!-- 位置信息 -->
+          <view class="info-row" wx:if="{{task.location}}">
+            <text class="info-label">📍 位置：</text>
+            <text class="info-value">{{task.location}}</text>
+          </view>
+          
+          <!-- 提交人信息 -->
+          <view class="info-row" wx:if="{{task.user_name}}">
+            <text class="info-label">👤 提交人：</text>
+            <text class="info-value">{{task.user_name}}</text>
+          </view>
+          
+          <!-- 分配人信息 -->
+          <view class="info-row" wx:if="{{task.assigned_to_name}}">
+            <text class="info-label">👥 负责人：</text>
+            <text class="info-value">{{task.assigned_to_name}}</text>
+          </view>
+          
+          <!-- 紧急程度 -->
+          <view class="info-row" wx:if="{{task.urgencyText}}">
+            <text class="info-label">⚠️ 紧急程度：</text>
+            <text class="info-value" style="color: {{task.urgencyColor}};">
+              {{task.urgencyText}}
+            </text>
+          </view>
+          
+          <!-- 优先级 -->
+          <view class="info-row" wx:if="{{task.priorityText}}">
+            <text class="info-label">⚠️ 优先级：</text>
+            <text class="info-value" style="color: {{task.priorityColor}};">
+              {{task.priorityText}}
+            </text>
+          </view>
+          
+          <!-- 截止时间 -->
+          <view class="info-row" wx:if="{{task.dueDateText}}">
+            <text class="info-label">📅 截止时间：</text>
+            <text class="info-value">{{task.dueDateText}}</text>
+          </view>
+          
+          <!-- 创建时间 -->
+          <view class="info-row" wx:if="{{task.createdTime}}">
+            <text class="info-label">⏰ 创建时间：</text>
+            <text class="info-value">{{task.createdTime}}</text>
+          </view>
+          
+          <!-- 更新时间 -->
+          <view class="info-row" wx:if="{{task.updatedTime}}">
+            <text class="info-label">🔄 更新时间：</text>
+            <text class="info-value">{{task.updatedTime}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 情况描述 -->
+      <view class="section" wx:if="{{task.situation}}">
+        <text class="section-title">📝 情况描述</text>
+        <text class="section-content">{{task.situation}}</text>
+      </view>
+
+      <!-- 任务描述 -->
+      <view class="section" wx:if="{{task.description}}">
+        <text class="section-title">📋 任务描述</text>
+        <text class="section-content">{{task.description}}</text>
+      </view>
+
+      <!-- 反馈内容 -->
+      <view class="section" wx:if="{{task.feedback}}">
+        <text class="section-title">💬 处理反馈</text>
+        <text class="section-content">{{task.feedback}}</text>
+      </view>
+
+      <!-- 照片预览 -->
+      <view class="section" wx:if="{{task.photos && task.photos.length > 0}}">
+        <text class="section-title">📸 现场照片</text>
+        <view class="photos">
+          <view 
+            class="photo-item" 
+            wx:for="{{task.photos}}" 
+            wx:key="index"
+            bindtap="previewImage" 
+            data-index="{{index}}"
+          >
+            <image src="{{item}}" mode="aspectFill"></image>
+          </view>
+        </view>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="actions" wx:if="{{!task.isMock}}">
+        <button 
+          class="btn start-btn" 
+          wx:if="{{task.status === 'pending' || task.status === 'assigned'}}" 
+          bindtap="startTask"
+        >
+          🚀 开始处理
+        </button>
+      </view>
+      
+      <!-- 调试信息 -->
+      <view class="debug-section" wx:if="{{task.isMock}}">
+        <text class="section-title">🛠️ 调试信息</text>
+        <text class="debug-content">
+          后端API可能存在问题：
+          1. 检查 /api/miniapp/tasks/{{taskId}} 接口
+          2. 检查 /api/miniapp/rescue-applications/{{taskId}} 接口
+          3. 检查数据库连接
+        </text>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty" wx:if="{{!task && !loading}}">
+      <text class="empty-text">数据加载失败</text>
+      <view class="empty-tips">
+        <text>请检查：</text>
+        <text>1. 网络连接是否正常</text>
+        <text>2. 后端API是否运行</text>
+        <text>3. 用户权限是否正确</text>
+      </view>
+      <button class="back-btn" bindtap="goBack">返回</button>
+      <button class="refresh-btn" bindtap="onRefresh">重新加载</button>
+    </view>
+  </scroll-view>
+</view>

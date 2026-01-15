@@ -1,0 +1,218 @@
+<!-- pages/posts/create/create.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <image class="nav-icon" src="/images/icon-back.png"></image>
+    </view>
+    <text class="nav-title">{{isEditing ? '编辑动态' : '发布动态'}}</text>
+    <view class="nav-right">
+      <view 
+        class="nav-action" 
+        wx:if="{{isEditing}}"
+        bindtap="deletePost"
+      >
+        <text class="nav-text delete">删除</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 表单区域 -->
+  <scroll-view class="form-container" scroll-y enable-back-to-top>
+    <!-- 基本信息 -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title">基本信息</text>
+      </view>
+      
+      <!-- 标题 -->
+      <view class="form-item required">
+        <text class="form-label">标题</text>
+        <input 
+          class="form-input" 
+          type="text" 
+          placeholder="请输入动态标题"
+          value="{{title}}"
+          data-field="title"
+          bindinput="onInputChange"
+          maxlength="50"
+        />
+        <text class="char-count">{{title.length}}/50</text>
+      </view>
+      
+      <!-- 内容 -->
+      <view class="form-item required">
+        <text class="form-label">内容</text>
+        <textarea 
+          class="form-textarea" 
+          placeholder="分享你与猫咪的故事..." 
+          placeholder-class="placeholder"
+          value="{{content}}"
+          data-field="content"
+          bindinput="onInputChange"
+          maxlength="1000"
+        />
+        <text class="char-count">{{content.length}}/1000</text>
+      </view>
+      
+      <!-- 位置 -->
+      <view class="form-item">
+        <text class="form-label">位置</text>
+        <input 
+          class="form-input" 
+          type="text" 
+          placeholder="可选填，如：图书馆、食堂等"
+          value="{{location}}"
+          data-field="location"
+          bindinput="onInputChange"
+          maxlength="100"
+        />
+      </view>
+      
+      <!-- 关联猫咪 -->
+      <view class="form-item">
+        <text class="form-label">关联猫咪</text>
+        <view class="cat-selector">
+          <view 
+            class="cat-selected" 
+            wx:if="{{relatedCatId}}"
+            bindtap="showCatSelector"
+          >
+            <text>{{relatedCatName}}</text>
+            <view class="remove-btn" catchtap="clearCat">取消</view>
+          </view>
+          <view 
+            class="select-btn" 
+            wx:else
+            bindtap="showCatSelector"
+          >
+            <text>选择关联猫咪</text>
+            <image class="select-icon" src="/images/icon-right.png"></image>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 照片 -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title">照片</text>
+        <text class="section-subtitle">最多上传9张</text>
+      </view>
+      
+      <view class="photos-grid">
+        <!-- 已上传的照片 -->
+        <view 
+          class="photo-item" 
+          wx:for="{{photos}}" 
+          wx:key="*this"
+          data-index="{{index}}"
+          bindtap="removePhoto"
+        >
+          <image class="photo-image" src="{{item}}" mode="aspectFill"></image>
+          <view class="photo-remove">
+            <image class="remove-icon" src="/images/icon-close.png"></image>
+          </view>
+        </view>
+        
+        <!-- 添加照片按钮 -->
+        <view 
+          class="photo-add" 
+          wx:if="{{photos.length < 9}}"
+          bindtap="choosePhotos"
+        >
+          <image class="add-icon" src="/images/icon-camera.png"></image>
+          <text class="add-text">添加照片</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <!-- 修改 submit-section 部分 -->
+<view class="submit-section">
+  <button 
+    class="submit-btn" 
+    bindtap="submitPost"
+    disabled="{{!canSubmit || submitting}}"
+    loading="{{submitting}}"
+    hover-class="submit-btn-hover"
+  >
+    {{submitting ? (isEditing ? '保存中...' : '发布中...') : (isEditing ? '保存修改' : '发布动态')}}
+  </button>
+  
+  <!-- 添加调试信息（发布时可删除） -->
+  <view class="debug-info" wx:if="{{false}}">
+    <text>调试信息：</text>
+    <text>canSubmit: {{canSubmit ? 'true' : 'false'}}</text>
+    <text>submitting: {{submitting ? 'true' : 'false'}}</text>
+    <text>title: "{{title}}"</text>
+    <text>content: "{{content}}"</text>
+  </view>
+</view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+
+  <!-- 猫咪选择器弹窗 -->
+  <view 
+    class="modal-overlay {{showCatSelector ? 'show' : ''}}" 
+    bindtap="closeCatSelector"
+  >
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">选择关联猫咪</text>
+        <view class="modal-close" bindtap="closeCatSelector">
+          <image class="close-icon" src="/images/icon-close.png"></image>
+        </view>
+      </view>
+      <scroll-view class="modal-body" scroll-y>
+        <view 
+          class="cat-option" 
+          wx:for="{{cats}}" 
+          wx:key="id"
+          data-cat="{{item}}"
+          bindtap="selectCat"
+        >
+          <image 
+            class="cat-option-avatar" 
+            src="{{item.avatar_url ? item.avatar_url : '/images/default-cat.jpg'}}"
+          ></image>
+          <view class="cat-option-info">
+            <text class="cat-option-name">{{item.name}}</text>
+            <text class="cat-option-status">
+              <text class="status-tag {{item.adoption_status}}">
+                {{item.adoption_status === 'available' ? '可领养' : (item.adoption_status === 'pending' ? '审核中' : '不可领养')}}
+              </text>
+            </text>
+          </view>
+        </view>
+        <view class="no-cats" wx:if="{{cats.length === 0}}">
+          <image class="no-cats-icon" src="/images/empty-cat.png"></image>
+          <text class="no-cats-text">暂无猫咪数据</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+  <!-- ✅ 新增：审核提示弹窗 -->
+<view 
+  class="audit-modal" 
+  wx:if="{{showAuditModal}}"
+  bindtap="stopPropagation"
+>
+  <view class="audit-modal-content" catchtap="stopPropagation">
+    <view class="audit-modal-header">
+      <text class="audit-modal-title">提交成功</text>
+      <text class="audit-modal-close" catchtap="closeAuditModal">×</text>
+    </view>
+    <view class="audit-modal-body">
+      <view class="audit-icon">✓</view>
+      <text class="audit-message">{{auditMessage}}</text>
+    </view>
+    <view class="audit-modal-footer">
+      <button class="audit-modal-btn" bindtap="closeAuditModal">我知道了</button>
+    </view>
+  </view>
+  <view class="audit-modal-mask" bindtap="closeAuditModal"></view>
+</view>
+</view>

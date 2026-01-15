@@ -1,0 +1,383 @@
+/* pages/rescue/my/list/list.wxss */
+
+/* 页面容器 */
+.page-container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 导航栏 */
+.navbar {
+  background-color: #2196F3;
+  color: white;
+  padding: 20rpx 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+}
+
+.nav-icon {
+  font-size: 36rpx;
+  color: white;
+  font-weight: 300;
+  margin-right: 10rpx;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.nav-right {
+  width: 80rpx; /* 保持对称 */
+}
+
+/* 列表容器 */
+.list-container {
+  height: calc(100vh - 80rpx);
+  padding: 20rpx;
+}
+
+/* 申请卡片 */
+.application-card {
+  background-color: white;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+/* 头部状态栏 */
+.application-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.status-section {
+  display: flex;
+  gap: 12rpx;
+}
+
+.status-badge {
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.status-pending {
+  background-color: #FFF3E0;
+  color: #FF9800;
+}
+
+.status-assigned {
+  background-color: #E8EAF6;
+  color: #3F51B5;
+}
+
+.status-completed {
+  background-color: #E8F5E9;
+  color: #4CAF50;
+}
+
+.status-rejected {
+  background-color: #FFEBEE;
+  color: #F44336;
+}
+
+.urgency-badge {
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.urgency-high {
+  background-color: #FFEBEE;
+  color: #F44336;
+}
+
+.urgency-medium {
+  background-color: #FFF3E0;
+  color: #FF9800;
+}
+
+.urgency-low {
+  background-color: #E8F5E9;
+  color: #4CAF50;
+}
+
+.application-time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 猫咪信息 */
+.application-content {
+  margin-bottom: 20rpx;
+}
+
+.cat-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12rpx;
+  display: block;
+}
+
+.cat-description {
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+  display: block;
+}
+
+.location-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.location-icon {
+  font-size: 24rpx;
+  margin-right: 8rpx;
+}
+
+.location-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.situation {
+  font-size: 26rpx;
+  color: #333;
+  line-height: 1.5;
+  display: block;
+}
+
+/* 照片预览 */
+.application-photos {
+  position: relative;
+  margin-bottom: 20rpx;
+}
+
+.preview-photo {
+  width: 100%;
+  height: 300rpx;
+  border-radius: 8rpx;
+}
+
+.photo-count {
+  position: absolute;
+  bottom: 16rpx;
+  right: 16rpx;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+}
+
+/* 队员信息 */
+.assigned-info {
+  background-color: #F5F5F5;
+  border-radius: 8rpx;
+  padding: 16rpx;
+  margin-bottom: 16rpx;
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 处理反馈 */
+.feedback-info {
+  background-color: #E3F2FD;
+  border-radius: 8rpx;
+  padding: 16rpx;
+  margin-top: 16rpx;
+}
+
+.feedback-label {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #1976D2;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.feedback-content {
+  font-size: 26rpx;
+  color: #333;
+  line-height: 1.5;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 0;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #f0f0f0;
+  border-top-color: #2196F3;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 32rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+  color: #BDBDBD;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #666;
+  margin-bottom: 16rpx;
+}
+
+.empty-tip {
+  font-size: 26rpx;
+  color: #999;
+  margin-bottom: 40rpx;
+}
+
+.empty-btn {
+  background-color: #2196F3;
+  color: white;
+  border-radius: 12rpx;
+  padding: 24rpx 48rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border: none;
+}
+
+.empty-btn::after {
+  border: none;
+}
+
+/* 没有更多 */
+.no-more {
+  text-align: center;
+  padding: 40rpx 0;
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 底部安全距离 */
+.safe-bottom {
+  height: 40rpx;
+}
+
+/* 响应式调整 */
+@media (max-width: 375px) {
+  .application-card {
+    padding: 24rpx;
+  }
+  
+  .cat-name {
+    font-size: 30rpx;
+  }
+  
+  .location-text, .situation {
+    font-size: 24rpx;
+  }
+  
+  .preview-photo {
+    height: 250rpx;
+  }
+}
+
+/* 夜间模式适配 */
+@media (prefers-color-scheme: dark) {
+  .page-container {
+    background-color: #121212;
+  }
+  
+  .application-card {
+    background-color: #1e1e1e;
+    box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.3);
+  }
+  
+  .application-header {
+    border-bottom-color: #333;
+  }
+  
+  .cat-name {
+    color: #e0e0e0;
+  }
+  
+  .cat-description {
+    color: #999;
+  }
+  
+  .location-text {
+    color: #999;
+  }
+  
+  .situation {
+    color: #ccc;
+  }
+  
+  .assigned-info {
+    background-color: #252525;
+    color: #999;
+  }
+  
+  .feedback-info {
+    background-color: #1c2b33;
+  }
+  
+  .feedback-label {
+    color: #4dabf7;
+  }
+  
+  .feedback-content {
+    color: #ccc;
+  }
+  
+  .empty-text {
+    color: #999;
+  }
+  
+  .empty-tip {
+    color: #666;
+  }
+}

@@ -1,0 +1,164 @@
+<!-- pages/rescue/tasks/tasks.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <!-- 左侧：返回按钮 -->
+    <view class="nav-left">
+      <view class="back-btn" bindtap="goBack">
+        <text class="back-icon">⬅️</text>
+        <text class="back-text">返回</text>
+      </view>
+    </view>
+    
+    <!-- 中间：标题 -->
+    <view class="nav-center">
+      <text class="nav-title">🐱 救助任务</text>
+    </view>
+    
+    <!-- 右侧：留空保持对称 -->
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 标签页 -->
+  <view class="tabs">
+    <view 
+      class="tab-item {{currentTab === 'my' ? 'active' : ''}}" 
+      data-tab="my"
+      bindtap="switchTab"
+    >
+      <text>👤 我的任务</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'assigned' ? 'active' : ''}}" 
+      data-tab="assigned"
+      bindtap="switchTab"
+      wx:if="{{userRole === 'team_leader'}}"
+    >
+      <text>📋 已分配</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'all' ? 'active' : ''}}" 
+      data-tab="all"
+      bindtap="switchTab"
+      wx:if="{{userRole === 'team_leader'}}"
+    >
+      <text>📂 全部任务</text>
+    </view>
+  </view>
+
+  <!-- 任务列表 -->
+  <scroll-view 
+    class="tasks-container" 
+    scroll-y 
+    enable-back-to-top
+    bindscrolltolower="onReachBottom"
+  >
+    <!-- 任务卡片 -->
+    <view 
+      class="task-card" 
+      wx:for="{{tasks}}" 
+      wx:key="id"
+      data-id="{{item.id}}"
+      data-index="{{index}}"
+      bindtap="viewTaskDetail"
+    >
+      <!-- 任务头 -->
+      <view class="task-header">
+        <text class="task-title">📝 {{item.title}}</text>
+        <view class="task-status">
+          <view class="status-badge status-{{item.status}}">
+            {{statusMap[item.status].text}}
+          </view>
+          <view class="priority-badge priority-{{item.priority}}">
+            {{priorityMap[item.priority].text}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 任务信息 -->
+      <view class="task-info">
+        <view class="info-item" wx:if="{{item.cat_name}}">
+          <text class="info-icon">🐈</text>
+          <text class="info-text">猫咪：{{item.cat_name}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-icon">⏰</text>
+          <text class="info-text deadline {{item.status === 'pending' && item.due_date_text === '已过期' ? 'overdue' : ''}}">
+            {{item.due_date_text || '无截止日期'}}
+          </text>
+        </view>
+        <view class="info-item" wx:if="{{item.assigned_by_name}}">
+          <text class="info-icon">👤</text>
+          <text class="info-text">分配：{{item.assigned_by_name}}</text>
+        </view>
+        <view class="info-item" wx:if="{{item.assigned_to_name}}">
+          <text class="info-icon">👥</text>
+          <text class="info-text">执行：{{item.assigned_to_name}}</text>
+        </view>
+      </view>
+
+      <!-- 任务描述 -->
+      <view class="task-description" wx:if="{{item.description}}">
+        <text class="description-text">📋 {{item.description}}</text>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="task-actions">
+        <!-- 队员可开始任务 -->
+        <view 
+          class="action-btn start" 
+          wx:if="{{userRole === 'team_member' && item.status === 'pending'}}"
+          data-id="{{item.id}}"
+          data-index="{{index}}"
+          catchtap="startTask"
+        >
+          🚀 开始任务
+        </view>
+        
+        <!-- 队员可完成任务 -->
+        <view 
+          class="action-btn complete" 
+          wx:if="{{userRole === 'team_member' && item.status === 'in_progress'}}"
+          data-id="{{item.id}}"
+          data-index="{{index}}"
+          catchtap="completeTask"
+        >
+          ✅ 完成任务
+        </view>
+        
+        <!-- 提交反馈 -->
+        <view 
+          class="action-btn feedback" 
+          wx:if="{{item.status === 'completed' && !item.feedback}}"
+          data-id="{{item.id}}"
+          data-index="{{index}}"
+          catchtap="submitFeedback"
+        >
+          任务已完成
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-container" wx:if="{{loading}}">
+      <text class="loading-icon">⏳</text>
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && tasks.length === 0}}">
+      <text class="empty-icon">📭</text>
+      <text class="empty-text">暂无任务</text>
+      <text class="empty-desc" wx:if="{{currentTab === 'my'}}">等待队长分配任务</text>
+      <text class="empty-desc" wx:if="{{currentTab === 'assigned'}}">还没有分配任务给队员</text>
+    </view>
+
+    <!-- 没有更多 -->
+    <view class="no-more" wx:if="{{!loading && !hasMore && tasks.length > 0}}">
+      <text>📄 没有更多任务了</text>
+    </view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

@@ -1,0 +1,83 @@
+<!--pages/adoption/my-feedback/list/list.wxml-->
+<view class="page">
+  <!-- 标题栏 -->
+  <view class="header">
+    <view class="back-btn" bindtap="goBack">返回</view>
+    <text class="title">我的反馈记录</text>
+    
+    <!-- 🔥 删除：提醒按钮 -->
+    <view class="placeholder"></view>
+  </view>
+
+  <!-- 🔥 删除：提醒区域 -->
+
+  <!-- 内容区域 -->
+  <scroll-view 
+    class="content" 
+    scroll-y 
+    enable-back-to-top
+    bindscrolltolower="onReachBottom"
+  >
+    <!-- 我的领养猫咪列表 -->
+    <view class="cat-card" wx:for="{{myAdoptions}}" wx:key="id">
+      <view class="card-content" bindtap="viewCatFeedbacks" data-id="{{item.id}}">
+        <image 
+          class="avatar" 
+          src="{{item.cat_avatar || '/images/default-cat.jpg'}}"
+        ></image>
+        
+        <!-- 🔥 删除：未读提醒小红点 -->
+        
+        <view class="info">
+          <text class="name">{{item.cat_name || '未命名猫咪'}}</text>
+          <view class="stats">
+            <text class="stat">领养时间：{{item.adoption_time || '未知'}}</text>
+            <text class="stat">已提交反馈：{{item.feedbacks_count || 0}}次</text>
+          </view>
+          <view class="status {{item.feedback_status && item.feedback_status.status}}">
+            {{item.feedback_status && item.feedback_status.text || '状态正常'}}
+            
+            <!-- 🔥 删除：逾期警告 -->
+          </view>
+        </view>
+      </view>
+      
+      <!-- 操作按钮区域 -->
+      <view class="action-buttons">
+        <button 
+          class="action-btn view-btn" 
+          bindtap="viewCatFeedbacks" 
+          data-id="{{item.id}}"
+        >
+          <!-- 🔥 修改：移除图标引用，使用文字 -->
+          查看反馈
+        </button>
+        <button 
+          class="action-btn add-btn" 
+          bindtap="goToAddFeedback" 
+          data-id="{{item.id}}"
+        >
+          <!-- 🔥 修改：移除图标引用，使用文字 -->
+          添加反馈
+        </button>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading" wx:if="{{loading}}">
+      <view class="spinner"></view>
+      <text>加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty" wx:if="{{!loading && myAdoptions.length === 0}}">
+      <text class="empty-text">暂无领养记录</text>
+      <text class="empty-tip">你还没有领养任何猫咪</text>
+      <!-- 🔥 修改：移除跳转按钮或修改为可用路径 -->
+      <button class="empty-btn" bindtap="goToAdopt">去领养猫咪</button>
+    </view>
+
+    <!-- 底部空间 -->
+    <view class="bottom-space"></view>
+  </scroll-view>
+</view>

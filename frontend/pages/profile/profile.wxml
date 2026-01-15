@@ -1,0 +1,185 @@
+<!-- pages/profile/profile.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-title">个人中心</view>
+    <view class="nav-right">⚙️</view>
+  </view>
+  
+  <!-- 内容区域 -->
+  <view class="content-container">
+    
+    <!-- 用户信息区域 -->
+    <view class="user-section" bindtap="goToEditProfile">
+      <!-- 头像区域 -->
+      <view class="user-avatar-container">
+        <!-- 头像轮播 -->
+        <swiper 
+          class="avatar-swiper" 
+          circular 
+          autoplay="{{userAvatars.length > 1}}"
+          interval="3000"
+          duration="500"
+          bindchange="onAvatarSwiperChange"
+        >
+          <block wx:for="{{userAvatars}}" wx:key="index">
+            <swiper-item class="avatar-swiper-item">
+              <image 
+                src="{{item}}" 
+                class="user-avatar" 
+                mode="aspectFill"
+                data-index="{{index}}"
+                binderror="onAvatarError"
+                bindtap="previewAvatar"
+              />
+            </swiper-item>
+          </block>
+        </swiper>
+        
+        <!-- 头像指示器 -->
+        <view class="avatar-indicator" wx:if="{{userAvatars.length > 1}}">
+          <block wx:for="{{userAvatars}}" wx:key="index">
+            <view class="indicator-dot {{index === currentAvatarIndex ? 'active' : ''}}"></view>
+          </block>
+        </view>
+        
+        <!-- 头像数量角标 -->
+        <view class="avatar-badge" wx:if="{{userAvatars.length > 1}}">
+          {{userAvatars.length}}
+        </view>
+      </view>
+      
+      <!-- 用户信息 -->
+      <view class="user-info">
+        <text class="username">{{userInfo.real_name || '未设置姓名'}}</text>
+        <text class="user-role">{{roleName}}</text>
+        <view class="avatar-tip" wx:if="{{userAvatars.length > 1}}">
+          <text class="tip-icon">🖼️</text>
+          <text>{{currentAvatarIndex + 1}}/{{userAvatars.length}} 可滑动切换</text>
+        </view>
+      </view>
+      
+      <view class="edit-arrow">›</view>
+    </view>
+    
+    <!-- 详细信息区域 -->
+    <view class="details-section">
+      <view class="detail-item">
+        <view class="detail-icon">📞</view>
+        <view class="detail-content">
+          <text class="detail-label">手机号码</text>
+          <text class="detail-value">{{userInfo.phone || '未设置'}}</text>
+        </view>
+      </view>
+      
+      <view class="detail-item">
+        <view class="detail-icon">📧</view>
+        <view class="detail-content">
+          <text class="detail-label">电子邮箱</text>
+          <text class="detail-value">{{userInfo.email || '未设置'}}</text>
+        </view>
+      </view>
+      
+      <view class="detail-item">
+        <view class="detail-icon">🎓</view>
+        <view class="detail-content">
+          <text class="detail-label">学号</text>
+          <text class="detail-value">{{userInfo.student_id || '未设置'}}</text>
+        </view>
+      </view>
+      
+      <view class="detail-item">
+        <view class="detail-icon">🏢</view>
+        <view class="detail-content">
+          <text class="detail-label">院系/部门</text>
+          <text class="detail-value">{{userInfo.department || '未设置'}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 系统功能区域 -->
+    <view class="system-section">
+      <!-- 我的收藏 -->
+      <view class="system-item" bindtap="viewFavorites">
+        <view class="system-icon" data-icon="favorites">❤️</view>
+        <text class="system-text">我的收藏</text>
+        <view class="badge" wx:if="{{favoritesCount > 0}}">{{favoritesCount}}</view>
+        <view class="arrow">›</view>
+      </view>
+      
+      <!-- 我的领养 -->
+      <view class="system-item" bindtap="goToMyAdoptions">
+        <view class="system-icon" data-icon="adoptions">🐱</view>
+        <text class="system-text">我的领养</text>
+        <view class="badge" wx:if="{{adoptionsCount > 0}}">{{adoptionsCount}}</view>
+        <view class="arrow">›</view>
+      </view>
+      
+      <!-- 我的反馈 -->
+      <view class="system-item" bindtap="goToMyFeedbacks">
+        <view class="system-icon" data-icon="feedbacks">💬</view>
+        <text class="system-text">我的反馈</text>
+        <view class="badge" wx:if="{{feedbacksCount > 0}}">{{feedbacksCount}}</view>
+        <view class="arrow">›</view>
+      </view>
+      
+      <!-- 我的救助申请 -->
+      <view class="system-item" bindtap="goToMyRescueApplications">
+        <view class="system-icon" data-icon="rescue">🆘</view>
+        <text class="system-text">我的救助申请</text>
+        <view class="badge" wx:if="{{rescueAppsCount > 0}}">{{rescueAppsCount}}</view>
+        <view class="arrow">›</view>
+      </view>
+      
+      <!-- 领养审核 -->
+      <view class="system-item" wx:if="{{canReviewAdoptions}}" bindtap="goToReviewAdoptions">
+        <view class="system-icon" data-icon="review">📋</view>
+        <text class="system-text">领养审核</text>
+        <view class="badge" wx:if="{{pendingReviewsCount > 0}}">{{pendingReviewsCount}}</view>
+        <view class="arrow">›</view>
+      </view>
+      
+      <!-- 领养跟踪 -->
+      <view class="system-item" wx:if="{{canTrackAdoptions}}" bindtap="goToTrackAdoptions">
+        <view class="system-icon" data-icon="track">📍</view>
+        <text class="system-text">领养跟踪</text>
+        <view class="arrow">›</view>
+      </view>
+      
+      <!-- 提交救助申请 -->
+      <view class="system-item" bindtap="goToRescueApply">
+        <view class="system-icon" data-icon="rescue">➕</view>
+        <text class="system-text">提交救助申请</text>
+        <view class="arrow">›</view>
+      </view>
+      
+      <!-- 通知中心 -->
+      <view class="system-item" bindtap="viewNotifications">
+        <view class="system-icon" data-icon="notification">🔔</view>
+        <text class="system-text">通知中心</text>
+        <view class="badge" wx:if="{{unreadCount > 0}}">{{unreadCount}}</view>
+        <view class="arrow">›</view>
+      </view>
+      
+      <!-- 关于我们 -->
+      <view class="system-item" bindtap="showAbout">
+        <view class="system-icon" data-icon="about">ℹ️</view>
+        <text class="system-text">关于我们</text>
+        <view class="arrow">›</view>
+      </view>
+      
+      <!-- 退出登录 -->
+      <view class="system-item logout" bindtap="logout">
+        <view class="system-icon">🚪</view>
+        <text class="system-text">退出登录</text>
+        <view class="arrow">›</view>
+      </view>
+    </view>
+    
+    <!-- 加载状态 -->
+    <view class="loading" wx:if="{{loading}}">
+      <view class="loading-spinner"></view>
+      <text>加载中...</text>
+    </view>
+  </view>
+</view>

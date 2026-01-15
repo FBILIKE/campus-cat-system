@@ -1,0 +1,330 @@
+/* pages/posts/list/list.wxss */
+
+.page-container {
+  height: 100vh;
+  background-color: #f8f9fa;
+}
+
+/* 导航栏 */
+.navbar {
+  height: 88rpx;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32rpx;
+  border-bottom: 1rpx solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.nav-action {
+  padding: 16rpx;
+}
+
+.nav-action .iconfont {
+  font-size: 48rpx;
+  color: #ff6b6b;
+}
+
+/* 动态容器 */
+.posts-container {
+  height: calc(100vh - 88rpx);
+}
+
+/* 动态卡片 */
+.post-card {
+  background-color: #fff;
+  margin-bottom: 20rpx;
+  padding: 32rpx;
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.user-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+}
+
+.user-info {
+  flex: 1;
+}
+
+.username {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.post-time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 内容区域 */
+.post-content {
+  margin-bottom: 24rpx;
+}
+
+.post-text {
+  font-size: 32rpx;
+  line-height: 1.5;
+  color: #333;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 图片区域 */
+.post-images {
+  margin-bottom: 24rpx;
+}
+
+.image-grid {
+  display: flex;
+  gap: 16rpx;
+}
+
+.image-item {
+  flex: 1;
+  height: 240rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  position: relative;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+}
+
+.image-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 32rpx;
+}
+
+/* 统计信息 */
+.post-stats {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 40rpx;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.stat-item .iconfont {
+  font-size: 32rpx;
+  color: #999;
+}
+
+.icon-heart {
+  color: #ff6b6b !important;
+}
+
+.stat-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 错误状态 */
+.error-state {
+  padding: 120rpx 32rpx;
+  text-align: center;
+}
+
+.error-state .iconfont {
+  font-size: 120rpx;
+  color: #ccc;
+  margin-bottom: 32rpx;
+  display: block;
+}
+
+.error-text {
+  font-size: 32rpx;
+  color: #999;
+  margin-bottom: 48rpx;
+  display: block;
+}
+
+.retry-btn {
+  background-color: #ff6b6b;
+  color: white;
+  border-radius: 48rpx;
+  padding: 24rpx 64rpx;
+  font-size: 32rpx;
+}
+
+/* 加载状态 */
+.loading-container {
+  padding: 120rpx 32rpx;
+  text-align: center;
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 60rpx;
+  height: 60rpx;
+  border: 8rpx solid #f3f3f3;
+  border-top: 8rpx solid #ff6b6b;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 32rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 空状态 */
+.empty-state {
+  padding: 120rpx 32rpx;
+  text-align: center;
+}
+
+.empty-state .iconfont {
+  font-size: 120rpx;
+  color: #ccc;
+  margin-bottom: 32rpx;
+  display: block;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #999;
+  margin-bottom: 48rpx;
+  display: block;
+}
+
+.empty-btn {
+  background-color: #ff6b6b;
+  color: white;
+  border-radius: 48rpx;
+  padding: 24rpx 64rpx;
+  font-size: 32rpx;
+}
+
+/* 没有更多 */
+.no-more {
+  text-align: center;
+  padding: 40rpx;
+  color: #999;
+  font-size: 28rpx;
+}
+
+/* 安全距离 */
+.safe-bottom {
+  height: env(safe-area-inset-bottom);
+}
+/* pages/posts/list/list.wxss */
+
+/* 原有样式保持不变... */
+
+/* 统计信息样式 */
+.post-stats {
+  display: flex;
+  padding: 20rpx 0;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  margin-right: 40rpx;
+  color: #666;
+}
+
+.stat-icon {
+  font-size: 36rpx;
+  margin-right: 10rpx;
+}
+
+.stat-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 点赞状态 */
+.stat-item .liked {
+  color: #ff6b6b;
+}
+
+/* 点赞加载状态 */
+.stat-item.loading {
+  opacity: 0.6;
+}
+/* ✅ 新增：发布按钮样式 */
+.fab-container {
+  position: fixed;
+  right: 40rpx;
+  bottom: 150rpx;
+  z-index: 100;
+}
+
+.fab-button {
+  background: linear-gradient(135deg, #07c160, #05a84e);
+  border-radius: 50rpx;
+  padding: 20rpx 30rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 6rpx 20rpx rgba(7, 193, 96, 0.3);
+  border: none;
+}
+
+.fab-button-hover {
+  opacity: 0.9;
+  transform: scale(0.98);
+}
+
+.fab-icon {
+  font-size: 36rpx;
+  color: white;
+  font-weight: bold;
+  margin-right: 10rpx;
+}
+
+.fab-text {
+  color: white;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.fab-button:after {
+  border: none;
+}

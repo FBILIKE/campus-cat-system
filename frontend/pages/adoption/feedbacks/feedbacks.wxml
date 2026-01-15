@@ -1,0 +1,102 @@
+<!--pages/adoption/feedbacks/feedbacks.wxml-->
+<view class="page">
+  <!-- 标题栏 -->
+  <view class="header">
+    <view class="back-btn" bindtap="goBack">返回</view>
+    <text class="title" wx:if="{{mode === 'all'}}">所有反馈</text>
+    <text class="title" wx:else>{{(adoptionInfo && adoptionInfo.cat_name) || '猫咪'}}的反馈</text>
+    <view class="placeholder"></view>
+  </view>
+
+  <!-- 特定领养信息 -->
+  <view class="adoption-header" wx:if="{{mode === 'specific' && adoptionInfo}}">
+    <image 
+      class="cat-avatar" 
+      src="{{adoptionInfo.cat_avatar || '/images/default-cat.jpg'}}"
+    ></image>
+    <view class="cat-info">
+      <text class="cat-name">{{adoptionInfo.cat_name || '未命名猫咪'}}</text>
+      <text class="adopter">领养人：{{adoptionInfo.user_name || '未知用户'}}</text>
+    </view>
+  </view>
+
+  <!-- 搜索框 -->
+  <view class="filters">
+    <input 
+      class="search-input" 
+      placeholder="{{mode === 'specific' ? '搜索反馈内容...' : '搜索猫咪或领养人'}}"
+      value="{{searchKeyword}}"
+      bindinput="onSearchInput"
+    />
+  </view>
+
+  <!-- 反馈列表 -->
+  <scroll-view 
+    class="content" 
+    scroll-y 
+    enable-back-to-top
+    bindscrolltolower="onReachBottom"
+  >
+    <view 
+      class="feedback-item" 
+      wx:for="{{feedbacks}}" 
+      wx:key="id"
+      bindtap="viewFeedbackDetail"
+      data-id="{{item.id}}"
+    >
+      <view class="feedback-header">
+        <!-- 在全部模式下显示猫咪名字 -->
+        <text class="cat-name" wx:if="{{mode === 'all'}}">{{item.cat_name || '未命名猫咪'}}</text>
+        <text class="month" wx:else>{{item.year}}年{{item.month}}月</text>
+        <text class="status submitted">已提交</text>
+      </view>
+      
+      <!-- 在全部模式下显示领养人信息 -->
+      <view class="feedback-info" wx:if="{{mode === 'all'}}">
+        <text class="label">领养人：</text>
+        <text class="value">{{item.user_name || '未知'}}</text>
+      </view>
+      
+      <!-- 在特定模式下显示月份 -->
+      <view class="feedback-info" wx:if="{{mode === 'specific'}}">
+        <text class="label">反馈月份：</text>
+        <text class="value">{{item.year}}年{{item.month}}月</text>
+      </view>
+      
+      <view class="feedback-content">
+        <text class="desc">
+          {{item.description ? (item.description.length > 60 ? item.description.substring(0, 60) + '...' : item.description) : '无描述'}}
+        </text>
+      </view>
+      
+      <view class="feedback-footer">
+        <text class="time">{{formatTime(item.submitted_at)}}</text>
+        <view class="photos" wx:if="{{item.photos && item.photos.length > 0}}">
+          <text class="photo-count">{{item.photos.length}}张照片</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading" wx:if="{{loading}}">
+      <view class="spinner"></view>
+      <text>加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty" wx:if="{{!loading && feedbacks.length === 0}}">
+      <text class="empty-text" wx:if="{{mode === 'all'}}">暂无反馈记录</text>
+      <text class="empty-text" wx:else>暂无该猫咪的反馈记录</text>
+      <text class="empty-tip" wx:if="{{mode === 'all'}}">还没有领养人提交反馈</text>
+      <text class="empty-tip" wx:else>该领养人还没有提交过反馈</text>
+    </view>
+
+    <!-- 没有更多 -->
+    <view class="no-more" wx:if="{{!loading && !hasMore && feedbacks.length > 0}}">
+      <text>没有更多了</text>
+    </view>
+
+    <!-- 底部空间 -->
+    <view class="bottom-space"></view>
+  </scroll-view>
+</view>

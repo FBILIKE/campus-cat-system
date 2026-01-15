@@ -1,0 +1,163 @@
+<!-- pages/adoption/review/review.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left">
+      <text class="nav-title">领养审核</text>
+    </view>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 调试信息 -->
+  <view class="debug-info" wx:if="{{debugInfo}}">
+    <text>{{debugInfo}}</text>
+  </view>
+
+  <!-- 标签页 -->
+  <view class="tabs">
+    <view 
+      class="tab-item {{currentTab === 'pending' ? 'active' : ''}}" 
+      data-tab="pending"
+      bindtap="switchTab"
+    >
+      <text>待审核</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'reviewing' ? 'active' : ''}}" 
+      data-tab="reviewing"
+      bindtap="switchTab"
+    >
+      <text>审核中</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'all' ? 'active' : ''}}" 
+      data-tab="all"
+      bindtap="switchTab"
+    >
+      <text>全部</text>
+    </view>
+  </view>
+
+  <!-- 调试按钮 -->
+  <view class="debug-actions" wx:if="{{debugMode}}">
+    <button class="debug-btn" bindtap="showRawData" size="mini">查看原始数据</button>
+    <button class="debug-btn" bindtap="testAPI" size="mini">测试API</button>
+  </view>
+
+  <!-- 审核列表 -->
+  <scroll-view 
+    class="review-container" 
+    scroll-y 
+    enable-back-to-top
+    bindscrolltolower="onReachBottom"
+  >
+    <!-- 审核卡片 -->
+    <view 
+      class="review-card" 
+      wx:for="{{applications}}" 
+      wx:key="id"
+      data-id="{{item.id}}"
+      data-index="{{index}}"
+      bindtap="viewApplicationDetail"
+    >
+      <!-- 申请信息 -->
+      <view class="application-info">
+        <image 
+          class="cat-avatar" 
+          src="{{item.cat_avatar ? item.cat_avatar : '/images/default-cat.jpg'}}"
+        ></image>
+        <view class="application-detail">
+          <text class="cat-name">{{item.cat_name}}</text>
+          <text class="applicant">申请人：{{item.user_name}}</text>
+          <text class="application-time">申请时间：{{item.created_at_text}}</text>
+        </view>
+        <view class="status-badge" style="background: {{item.status_color}}">
+          {{item.status_text}}
+        </view>
+      </view>
+
+      <!-- 申请理由 -->
+      <view class="application-content">
+        <text class="content-label">申请理由：</text>
+        <text class="content-text">{{item.application_text}}</text>
+      </view>
+
+      <!-- 证明材料预览 -->
+      <view class="proof-preview" wx:if="{{item.proof_photos && item.proof_photos.length > 0}}">
+        <text class="proof-label">证明材料：</text>
+        <view class="proof-images">
+          <image 
+            class="proof-image" 
+            src="{{item.proof_photos[0]}}" 
+            mode="aspectFill"
+          ></image>
+          <text class="image-count" wx:if="{{item.proof_photos.length > 1}}">+{{item.proof_photos.length - 1}}</text>
+        </view>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="review-actions">
+        <!-- 开始审核 -->
+        <view 
+          class="action-btn start" 
+          wx:if="{{item.status === 'pending'}}"
+          data-id="{{item.id}}"
+          data-index="{{index}}"
+          catchtap="startReview"
+        >
+          开始审核
+        </view>
+        
+        <!-- 批准申请 -->
+        <view 
+          class="action-btn approve" 
+          wx:if="{{item.status === 'reviewing'}}"
+          data-id="{{item.id}}"
+          data-index="{{index}}"
+          catchtap="approveApplication"
+        >
+          批准
+        </view>
+        
+        <!-- 拒绝申请 -->
+        <view 
+          class="action-btn reject" 
+          wx:if="{{item.status === 'reviewing'}}"
+          data-id="{{item.id}}"
+          data-index="{{index}}"
+          catchtap="rejectApplication"
+        >
+          拒绝
+        </view>
+        
+        <!-- 查看详情 -->
+        <view 
+          class="action-btn view" 
+          wx:if="{{item.status === 'approved' || item.status === 'rejected'}}"
+          data-id="{{item.id}}"
+          data-index="{{index}}"
+          catchtap="viewApplicationDetail"
+        >
+          查看详情
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-container" wx:if="{{loading}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && applications.length === 0}}">
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">暂无{{currentTab === 'all' ? '' : '待'}}审核申请</text>
+      <text class="empty-desc" wx:if="{{currentTab === 'pending'}}">等待用户提交领养申请</text>
+      <text class="empty-desc" wx:if="{{currentTab === 'reviewing'}}">所有申请都已处理完毕</text>
+    </view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

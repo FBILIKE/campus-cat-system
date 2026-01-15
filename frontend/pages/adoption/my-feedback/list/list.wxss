@@ -1,0 +1,326 @@
+/* pages/adoption/my-feedback/list/list.wxss */
+.page {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 30rpx;
+  background: white;
+  border-bottom: 2rpx solid #f0f0f0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.back-btn {
+  color: #666;
+  font-size: 28rpx;
+  padding: 10rpx 20rpx;
+}
+
+.title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.placeholder {
+  width: 120rpx;
+}
+
+.content {
+  height: calc(100vh - 120rpx);
+}
+
+.cat-card {
+  background: white;
+  border-radius: 16rpx;
+  margin: 20rpx 30rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+
+.card-content {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  margin-right: 24rpx;
+  background: #f5f5f5;
+}
+
+.info {
+  flex: 1;
+}
+
+.name {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.stats {
+  margin-bottom: 12rpx;
+}
+
+.stat {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.4;
+}
+
+.status {
+  display: inline-block;
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.status.on_time {
+  background: #e7f6e9;
+  color: #2e7d32;
+}
+
+.status.late {
+  background: #ffeaea;
+  color: #d32f2f;
+}
+
+.status.pending {
+  background: #fff8e1;
+  color: #f57c00;
+}
+
+/* 操作按钮区域 */
+.action-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.action-btn {
+  flex: 1;
+  height: 70rpx;
+  line-height: 70rpx;
+  font-size: 26rpx;
+  border-radius: 35rpx;
+  border: none;
+  margin: 0;
+}
+
+.action-btn:after {
+  border: none;
+}
+
+.view-btn {
+  background: #f5f5f5;
+  color: #666;
+  margin-right: 15rpx;
+}
+
+.add-btn {
+  background: #ff6b6b;
+  color: white;
+  margin-left: 15rpx;
+}
+
+/* 加载状态 */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+}
+
+.spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #f3f3f3;
+  border-top: 4rpx solid #ff6b6b;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading text {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 空状态 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 150rpx 0;
+  text-align: center;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #999;
+  margin-bottom: 20rpx;
+}
+
+.empty-tip {
+  font-size: 26rpx;
+  color: #ccc;
+}
+
+.bottom-space {
+  height: 60rpx;
+}
+/* pages/adoption/my-feedback/list/list.wxss */
+
+/* 🔥 提醒相关样式 */
+.reminder-badge {
+  position: relative;
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 20rpx;
+}
+
+.reminder-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.reminder-count {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  background: #ff4444;
+  color: white;
+  font-size: 20rpx;
+  min-width: 30rpx;
+  height: 30rpx;
+  line-height: 30rpx;
+  border-radius: 15rpx;
+  text-align: center;
+  padding: 0 8rpx;
+}
+
+.reminder-banner {
+  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+  padding: 20rpx 30rpx;
+  margin: 20rpx;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4rpx 12rpx rgba(252, 182, 159, 0.3);
+}
+
+.reminder-icon-small {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 16rpx;
+}
+
+.reminder-text {
+  flex: 1;
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.reminder-time {
+  font-size: 24rpx;
+  color: #666;
+  margin-left: 16rpx;
+}
+
+/* 卡片中的未读小红点 */
+.unread-badge {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  background: #ff4444;
+  color: white;
+  font-size: 20rpx;
+  min-width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  border-radius: 18rpx;
+  text-align: center;
+  padding: 0 8rpx;
+  z-index: 2;
+}
+
+/* 逾期警告 */
+.late-warning {
+  margin-left: 16rpx;
+  color: #ff4444;
+  font-size: 24rpx;
+  font-weight: bold;
+}
+
+/* 按钮图标 */
+.btn-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 8rpx;
+  vertical-align: middle;
+}
+
+/* 空状态按钮 */
+.empty-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 50rpx;
+  padding: 20rpx 40rpx;
+  margin-top: 40rpx;
+  font-size: 28rpx;
+}
+
+/* 操作按钮优化 */
+.action-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16rpx 0;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+  margin: 0 10rpx;
+}
+
+.view-btn {
+  background: #f0f7ff;
+  color: #1890ff;
+  border: 1rpx solid #1890ff;
+}
+
+.add-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+}

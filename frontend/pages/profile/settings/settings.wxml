@@ -1,0 +1,194 @@
+<!-- pages/profile/settings/settings.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <image class="nav-icon" src="/images/icon-back.png"></image>
+    </view>
+    <text class="nav-title">设置</text>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 设置列表 -->
+  <scroll-view class="settings-container" scroll-y enable-back-to-top>
+    <!-- 通知设置 -->
+    <view class="settings-section">
+      <view class="section-header">
+        <text class="section-title">通知设置</text>
+      </view>
+      
+      <view class="settings-list">
+        <view class="setting-item">
+          <view class="setting-left">
+            <image class="setting-icon" src="/images/icon-notification.png"></image>
+            <text class="setting-text">接收通知</text>
+          </view>
+          <switch 
+            checked="{{settings.notificationEnabled}}"
+            data-field="notificationEnabled"
+            bindchange="onSwitchChange"
+            color="#ff6b6b"
+          />
+        </view>
+        
+        <view class="setting-item">
+          <view class="setting-left">
+            <image class="setting-icon" src="/images/icon-location.png"></image>
+            <text class="setting-text">位置服务</text>
+          </view>
+          <switch 
+            checked="{{settings.locationEnabled}}"
+            data-field="locationEnabled"
+            bindchange="onSwitchChange"
+            color="#ff6b6b"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 隐私设置 -->
+    <view class="settings-section">
+      <view class="section-header">
+        <text class="section-title">隐私设置</text>
+      </view>
+      
+      <view class="settings-list">
+        <view class="setting-item">
+          <view class="setting-left">
+            <image class="setting-icon" src="/images/icon-location-privacy.png"></image>
+            <text class="setting-text">显示位置信息</text>
+          </view>
+          <switch 
+            checked="{{settings.privacy.showLocation}}"
+            data-field="showLocation"
+            bindchange="onPrivacyChange"
+            color="#ff6b6b"
+          />
+        </view>
+        
+        <view class="setting-item">
+          <view class="setting-left">
+            <image class="setting-icon" src="/images/icon-contact.png"></image>
+            <text class="setting-text">显示联系方式</text>
+          </view>
+          <switch 
+            checked="{{settings.privacy.showContact}}"
+            data-field="showContact"
+            bindchange="onPrivacyChange"
+            color="#ff6b6b"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 媒体设置 -->
+    <view class="settings-section">
+      <view class="section-header">
+        <text class="section-title">媒体设置</text>
+      </view>
+      
+      <view class="settings-list">
+        <view class="setting-item">
+          <view class="setting-left">
+            <image class="setting-icon" src="/images/icon-video.png"></image>
+            <text class="setting-text">自动播放视频</text>
+          </view>
+          <switch 
+            checked="{{settings.autoPlayVideo}}"
+            data-field="autoPlayVideo"
+            bindchange="onSwitchChange"
+            color="#ff6b6b"
+          />
+        </view>
+        
+        <view class="setting-item">
+          <view class="setting-left">
+            <image class="setting-icon" src="/images/icon-wifi.png"></image>
+            <text class="setting-text">仅WiFi下载</text>
+          </view>
+          <switch 
+            checked="{{settings.wifiAutoDownload}}"
+            data-field="wifiAutoDownload"
+            bindchange="onSwitchChange"
+            color="#ff6b6b"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 缓存管理 -->
+    <view class="settings-section">
+      <view class="section-header">
+        <text class="section-title">存储管理</text>
+      </view>
+      
+      <view class="settings-list">
+        <view class="setting-item" bindtap="clearCache">
+          <view class="setting-left">
+            <image class="setting-icon" src="/images/icon-cache.png"></image>
+            <view class="setting-info">
+              <text class="setting-text">清除缓存</text>
+              <text class="setting-desc">当前缓存：{{cacheSize}}</text>
+            </view>
+          </view>
+          <view class="setting-right">
+            <view class="loading-spinner" wx:if="{{clearingCache}}"></view>
+            <image class="setting-arrow" src="/images/icon-right.png" wx:else></image>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 关于 -->
+    <view class="settings-section">
+      <view class="section-header">
+        <text class="section-title">关于</text>
+      </view>
+      
+      <view class="settings-list">
+        <view class="setting-item" bindtap="checkUpdate">
+          <view class="setting-left">
+            <image class="setting-icon" src="/images/icon-update.png"></image>
+            <text class="setting-text">检查更新</text>
+          </view>
+          <image class="setting-arrow" src="/images/icon-right.png"></image>
+        </view>
+        
+        <view class="setting-item" bindtap="aboutUs">
+          <view class="setting-left">
+            <image class="setting-icon" src="/images/icon-about.png"></image>
+            <text class="setting-text">关于我们</text>
+          </view>
+          <image class="setting-arrow" src="/images/icon-right.png"></image>
+        </view>
+        
+        <view class="setting-item" bindtap="userAgreement">
+          <view class="setting-left">
+            <image class="setting-icon" src="/images/icon-agreement.png"></image>
+            <text class="setting-text">用户协议</text>
+          </view>
+          <image class="setting-arrow" src="/images/icon-right.png"></image>
+        </view>
+        
+        <view class="setting-item" bindtap="privacyPolicy">
+          <view class="setting-left">
+            <image class="setting-icon" src="/images/icon-privacy.png"></image>
+            <text class="setting-text">隐私政策</text>
+          </view>
+          <image class="setting-arrow" src="/images/icon-right.png"></image>
+        </view>
+        
+        <view class="setting-item" bindtap="contactUs">
+          <view class="setting-left">
+            <image class="setting-icon" src="/images/icon-contact.png"></image>
+            <text class="setting-text">联系我们</text>
+          </view>
+          <image class="setting-arrow" src="/images/icon-right.png"></image>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

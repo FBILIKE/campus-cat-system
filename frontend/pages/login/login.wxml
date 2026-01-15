@@ -1,0 +1,107 @@
+<!-- pages/login/login.wxml -->
+<view class="login-container">
+  <!-- 顶部Logo -->
+  <view class="logo-section">
+    <image class="logo-image" src="/images/logo.png"></image>
+    <text class="app-title">校园流浪猫管理系统</text>
+    <text class="app-subtitle">Campus Stray Cat Management System</text>
+  </view>
+
+  <!-- 登录表单区域 -->
+  <view class="form-section">
+    <view class="form-title">用户登录</view>
+    
+    <!-- 错误提示 -->
+    <view class="error-message" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+    
+    <!-- 用户名输入 -->
+    <view class="input-group">
+      <image class="input-icon" src="/images/icon-user.png"></image>
+      <input 
+        class="form-input" 
+        type="text" 
+        placeholder="学号/工号" 
+        placeholder-class="placeholder"
+        value="{{username}}"
+        bindinput="onUsernameInput"
+        confirm-type="next"
+      />
+    </view>
+
+    <!-- 密码输入 -->
+    <view class="input-group">
+      <image class="input-icon" src="/images/icon-lock.png"></image>
+      <input 
+        class="form-input" 
+        password="{{!showPassword}}"
+        placeholder="密码" 
+        placeholder-class="placeholder"
+        value="{{password}}"
+        bindinput="onPasswordInput"
+        confirm-type="go"
+        bindconfirm="onLogin"
+      />
+      <image 
+        class="eye-icon" 
+        src="{{showPassword ? '/images/icon-eye-open.png' : '/images/icon-eye-close.png'}}"
+        bindtap="togglePassword"
+      ></image>
+    </view>
+
+    <!-- 登录按钮 -->
+    <button 
+      class="login-btn {{isLogging ? 'disabled' : ''}}" 
+      bindtap="onLogin"
+      disabled="{{isLogging}}"
+      hover-class="btn-hover"
+    >
+      {{isLogging ? '登录中...' : '登录系统'}}
+    </button>
+
+    <!-- 快速登录选项 -->
+    <view class="quick-login">
+      <text class="quick-title">快速登录（测试账号）</text>
+      <view class="quick-buttons">
+        <!-- 校园师生测试账号 -->
+        <view class="quick-btn" data-username="teacher001" data-password="123456" bindtap="onQuickLogin">
+          <image class="quick-icon" src="/images/icon-student.png"></image>
+          <text class="quick-text">教师登录</text>
+          <text class="quick-desc">teacher001</text>
+        </view>
+        <!-- 学生测试账号 -->
+        <view class="quick-btn" data-username="student001" data-password="123456" bindtap="onQuickLogin">
+          <image class="quick-icon" src="/images/icon-student.png"></image>
+          <text class="quick-text">学生登录</text>
+          <text class="quick-desc">student001</text>
+        </view>
+        <!-- 队员测试账号 -->
+        <view class="quick-btn" data-username="team_member1" data-password="123456" bindtap="onQuickLogin">
+          <image class="quick-icon" src="/images/icon-member.png"></image>
+          <text class="quick-text">队员登录</text>
+          <text class="quick-desc">team_member1</text>
+        </view>
+        <!-- 队长测试账号 -->
+        <view class="quick-btn" data-username="team_leader1" data-password="123456" bindtap="onQuickLogin">
+          <image class="quick-icon" src="/images/icon-leader.png"></image>
+          <text class="quick-text">队长登录</text>
+          <text class="quick-desc">team_leader1</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部链接 -->
+    <view class="footer-links">
+      <text class="footer-link" bindtap="onRegister">注册账号</text>
+      <text class="footer-separator">|</text>
+      <text class="footer-link" bindtap="onForgetPassword">忘记密码</text>
+      <text class="footer-separator">|</text>
+      <text class="footer-link" bindtap="onAbout">关于我们</text>
+    </view>
+  </view>
+
+  <!-- 底部版权信息 -->
+  <view class="copyright">
+    <text>© 2024 校园流浪猫管理系统</text>
+    <text>毕业设计项目</text>
+  </view>
+</view>

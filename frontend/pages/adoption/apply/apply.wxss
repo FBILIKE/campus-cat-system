@@ -1,0 +1,349 @@
+/* pages/adoption/apply/apply.wxss */
+.page-container {
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+/* 导航栏 */
+.navbar {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  background: white;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.nav-left {
+  width: 150rpx;
+}
+
+.nav-back {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.nav-right {
+  width: 150rpx;
+}
+
+/* 表单容器 */
+.form-container {
+  padding-bottom: 120rpx;
+}
+
+.form-section {
+  background: white;
+  margin: 20rpx 0;
+  padding: 0 30rpx;
+}
+
+.section-header {
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.section-tip {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.section-subtitle {
+  font-size: 24rpx;
+  color: #666;
+}
+
+/* 猫咪信息卡片 */
+.cat-info-card {
+  display: flex;
+  align-items: center;
+  padding: 30rpx 0;
+}
+
+.cat-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 12rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.cat-details {
+  flex: 1;
+}
+
+.cat-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 15rpx;
+}
+
+.cat-tags {
+  display: flex;
+  gap: 15rpx;
+  flex-wrap: wrap;
+}
+
+.cat-tag {
+  display: flex;
+  align-items: center;
+  padding: 6rpx 12rpx;
+  background: #f8f9fa;
+  border-radius: 15rpx;
+  gap: 5rpx;
+  font-size: 22rpx;
+}
+
+.tag-icon {
+  font-size: 20rpx;
+}
+
+.tag-text {
+  color: #666;
+  font-weight: 500;
+}
+
+/* 表单项目 */
+.form-item {
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.form-item:last-child {
+  border-bottom: none;
+}
+
+.form-item.required .form-label::before {
+  content: '* ';
+  color: #ff6b6b;
+}
+
+.form-label {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  display: block;
+  margin-bottom: 15rpx;
+}
+
+.form-textarea {
+  width: 100%;
+  height: 200rpx;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #333;
+  box-sizing: border-box;
+}
+
+.form-textarea.placeholder {
+  color: #999;
+  font-size: 26rpx;
+}
+
+.char-count {
+  display: block;
+  text-align: right;
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 10rpx;
+}
+
+/* 照片网格 */
+.photos-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15rpx;
+  margin: 20rpx 0;
+}
+
+.photo-item {
+  position: relative;
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.photo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-remove {
+  position: absolute;
+  top: 10rpx;
+  right: 10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 50%;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.photo-add {
+  width: 200rpx;
+  height: 200rpx;
+  border: 2rpx dashed #ddd;
+  border-radius: 12rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #f8f9fa;
+  color: #999;
+}
+
+.photo-add:active {
+  background: #f0f0f0;
+}
+
+.add-icon {
+  font-size: 48rpx;
+  margin-bottom: 10rpx;
+}
+
+.add-text {
+  font-size: 24rpx;
+}
+
+.photo-tip {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 10rpx;
+  display: block;
+}
+
+/* 注意事项 */
+.tips-section {
+  background: #fff9e6;
+  border: 1rpx solid #ffe58f;
+  border-radius: 12rpx;
+  margin: 30rpx;
+  padding: 30rpx;
+}
+
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 15rpx;
+}
+
+.tip-item:last-child {
+  margin-bottom: 0;
+}
+
+.tip-icon {
+  font-size: 24rpx;
+  margin-right: 10rpx;
+  margin-top: 4rpx;
+  flex-shrink: 0;
+}
+
+.tip-text {
+  font-size: 24rpx;
+  color: #d46b08;
+  line-height: 1.4;
+  flex: 1;
+}
+
+/* pages/adoption/apply/apply.wxss - 修复版 */
+
+/* 测试区域 */
+.test-section {
+  padding: 20rpx 30rpx;
+}
+
+.test-btn {
+  background: #2196F3;
+  color: white;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  padding: 20rpx;
+}
+
+.test-btn::after {
+  border: none;
+}
+
+/* 提交按钮样式 - 使用view替代button */
+.submit-section {
+  padding: 40rpx 30rpx 60rpx;
+  text-align: center;
+}
+
+.submit-btn-view {
+  height: 90rpx;
+  border-radius: 50rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  position: relative;
+}
+
+.submit-text {
+  font-weight: 600;
+}
+
+.submit-loading {
+  position: absolute;
+  right: 30rpx;
+  display: flex;
+  align-items: center;
+}
+
+.loading-dots {
+  width: 6rpx;
+  height: 6rpx;
+  border-radius: 50%;
+  background-color: white;
+  margin: 0 2rpx;
+  animation: loading 1.4s infinite ease-in-out;
+}
+
+.loading-dots:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.loading-dots:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes loading {
+  0%, 100% { transform: scale(0); }
+  50% { transform: scale(1); }
+}
+
+/* 原有的按钮，暂时隐藏 */
+.submit-btn-original {
+  display: none !important;
+}

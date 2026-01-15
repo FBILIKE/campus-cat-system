@@ -1,0 +1,148 @@
+<!-- pages/index/index.wxml - 只删除顶部用户信息 -->
+<view class="page-container">
+  <!-- 🗑️ 已删除：顶部用户信息卡片 -->
+  
+  <!-- 搜索框 - 现在它会是页面的第一个元素 -->
+  <view class="search-container" bindtap="onSearchTap">
+    <view class="search-input">
+      <image class="search-icon" src="/images/icon-search.png"></image>
+      <text class="search-placeholder">搜索猫咪、动态...</text>
+    </view>
+  </view>
+
+  <!-- 轮播图 -->
+  <swiper 
+    class="banner-swiper" 
+    indicator-dots 
+    autoplay 
+    interval="3000" 
+    duration="500"
+    bindchange="onBannerChange"
+  >
+    <swiper-item wx:for="{{banners}}" wx:key="id">
+      <image class="banner-image" src="{{item.image}}" mode="aspectFill"></image>
+    </swiper-item>
+  </swiper>
+
+  <!-- 快速入口 -->
+  <view class="quick-actions">
+    <view 
+      class="action-item" 
+      wx:for="{{quickActions}}" 
+      wx:key="id"
+      data-page="{{item.page}}"
+      bindtap="onQuickActionTap"
+    >
+      <view class="action-icon" style="background-color: {{item.color}};">
+        <image class="action-icon-img" src="{{item.icon}}"></image>
+      </view>
+      <text class="action-name">{{item.name}}</text>
+    </view>
+  </view>
+
+  <!-- 今日更新猫咪 -->
+  <view class="section" wx:if="{{todayCats.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">最新猫咪</text>
+      <view class="section-more" bindtap="onQuickActionTap" data-page="/pages/cats/list/list">
+        <text>查看更多</text>
+        <image class="more-icon" src="/images/icon-more.png"></image>
+      </view>
+    </view>
+    <scroll-view class="cat-scroll" scroll-x>
+      <view class="cat-scroll-container">
+        <view 
+          class="cat-card" 
+          wx:for="{{todayCats}}" 
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onCatTap"
+        >
+          <image class="cat-image" src="{{item.avatar_url || '/images/default-cat.jpg'}}" mode="aspectFill"></image>
+          <view class="cat-info">
+            <text class="cat-name">{{item.name}}</text>
+            <text class="cat-status status-{{item.current_status}}">
+              {{item.current_status_text || item.current_status}}
+            </text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 最新通知 -->
+  <view class="section" wx:if="{{notifications.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">最新通知</text>
+      <view class="section-more" bindtap="onNotificationTap">
+        <text>查看全部</text>
+        <image class="more-icon" src="/images/icon-more.png"></image>
+      </view>
+    </view>
+    <view class="notifications">
+      <view 
+        class="notification-item" 
+        wx:for="{{notifications}}" 
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onNotificationTap"
+      >
+        <view class="notification-header">
+          <text class="notification-title">{{item.title}}</text>
+          <text class="notification-time">{{formatTime(item.created_at)}}</text>
+        </view>
+        <text class="notification-content">{{item.content}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最新动态 -->
+  <view class="section" wx:if="{{posts.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">最新动态</text>
+      <view class="section-more" bindtap="onQuickActionTap" data-page="/pages/posts/list/list">
+        <text>查看全部</text>
+        <image class="more-icon" src="/images/icon-more.png"></image>
+      </view>
+    </view>
+    <view class="posts">
+      <view 
+        class="post-item" 
+        wx:for="{{posts}}" 
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onPostTap"
+      >
+        <image class="post-image" src="{{item.photos && item.photos[0] ? item.photos[0] : '/images/default-cat.jpg'}}" mode="aspectFill"></image>
+        <view class="post-info">
+          <text class="post-title">{{item.title || '无标题'}}</text>
+          <text class="post-content">{{item.content}}</text>
+          <view class="post-footer">
+            <text class="post-author">{{item.user_name || '用户'}}</text>
+            <text class="post-time">{{formatTime(item.created_at)}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text>加载中...</text>
+  </view>
+
+  <!-- 错误状态 -->
+  <view wx:if="{{loadError}}" class="error-state">
+    <image class="error-icon" src="/images/icon-error.png"></image>
+    <text class="error-text">{{errorMessage}}</text>
+    <button class="retry-button" bindtap="onRetry">重新加载</button>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:if="{{!loading && !loadError && todayCats.length === 0 && notifications.length === 0 && posts.length === 0}}" class="empty-state">
+    <image class="empty-icon" src="/images/empty.png"></image>
+    <text class="empty-text">暂无内容</text>
+    <button class="empty-button" bindtap="onQuickActionTap" data-page="/pages/cats/list/list">去萌猫库逛逛</button>
+  </view>
+</view>

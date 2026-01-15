@@ -1,0 +1,114 @@
+<!-- pages/adoption/detail/detail.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <text class="nav-back">‹ 返回</text>
+    </view>
+    <text class="nav-title">领养申请详情</text>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 内容区域 -->
+  <scroll-view class="content-container" scroll-y enable-back-to-top>
+    <!-- 加载状态 -->
+    <view class="loading-container" wx:if="{{loading}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 申请信息 -->
+    <view class="form-section" wx:if="{{!loading && application}}">
+      <!-- 基本状态 -->
+      <view class="status-card">
+        <view class="status-header">
+          <text class="cat-name">{{application.cat_name || '猫咪'}}</text>
+          <view class="status-badge" style="background-color: {{application.status_color || '#999'}}">
+            <text class="status-text">{{application.status_text || application.status}}</text>
+          </view>
+        </view>
+        <view class="status-info">
+          <text class="info-item">申请时间：{{application.created_at_text}}</text>
+          <text class="info-item" wx:if="{{application.reviewer_name}}">
+            审核人：{{application.reviewer_name}}
+          </text>
+          <text class="info-item" wx:if="{{application.review_date_text}}">
+            审核时间：{{application.review_date_text}}
+          </text>
+        </view>
+      </view>
+
+      <!-- 猫咪信息 -->
+      <view class="info-card">
+        <view class="card-header">
+          <text class="card-title">领养猫咪</text>
+        </view>
+        <view class="card-content">
+          <text class="content-item">猫咪名称：{{application.cat_name || '未知'}}</text>
+          <text class="content-item" wx:if="{{application.cat_description}}">
+            猫咪描述：{{application.cat_description}}
+          </text>
+        </view>
+      </view>
+
+      <!-- 申请理由 -->
+      <view class="info-card">
+        <view class="card-header">
+          <text class="card-title">申请理由</text>
+        </view>
+        <view class="card-content">
+          <text class="application-text">{{application.application_text}}</text>
+        </view>
+      </view>
+
+      <!-- 居住条件 -->
+      <view class="info-card">
+        <view class="card-header">
+          <text class="card-title">居住条件</text>
+        </view>
+        <view class="card-content">
+          <text class="living-text">{{application.living_conditions}}</text>
+        </view>
+      </view>
+
+      <!-- 养宠经验 -->
+      <view class="info-card" wx:if="{{application.experience}}">
+        <view class="card-header">
+          <text class="card-title">养宠经验</text>
+        </view>
+        <view class="card-content">
+          <text class="experience-text">{{application.experience}}</text>
+        </view>
+      </view>
+
+      <!-- 证明材料 -->
+      <view class="info-card" wx:if="{{application.proof_photos && application.proof_photos.length > 0}}">
+        <view class="card-header">
+          <text class="card-title">证明材料</text>
+          <text class="photo-count">{{application.proof_photos.length}}张</text>
+        </view>
+        <view class="proof-photos">
+          <view 
+            class="proof-photo" 
+            wx:for="{{application.proof_photos}}" 
+            wx:key="*this"
+            data-index="{{index}}"
+            bindtap="previewPhoto"
+          >
+            <image class="photo-image" src="{{item}}" mode="aspectFill"></image>
+          </view>
+        </view>
+      </view>
+
+      <!-- 审核反馈 -->
+      <view class="info-card" wx:if="{{application.review_feedback}}">
+        <view class="card-header">
+          <text class="card-title">审核反馈</text>
+        </view>
+        <view class="card-content">
+          <text class="feedback-text">{{application.review_feedback}}</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

@@ -1,0 +1,212 @@
+<!-- pages/cats/detail/detail.wxml - 删除分享按钮版 -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <text class="nav-icon">←</text>
+    </view>
+    <text class="nav-title">猫咪档案</text>
+    <view class="nav-right" wx:if="{{canEditCat}}">
+      <view class="edit-btn" bindtap="editCat">
+        <text class="edit-icon">✏️</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 猫咪照片轮播 -->
+  <view class="cat-photo-container">
+    <!-- 如果是多张照片，使用 swiper 轮播 -->
+    <swiper 
+      wx:if="{{catInfo.photos && catInfo.photos.length > 1}}" 
+      class="cat-photo-swiper" 
+      indicator-dots="{{true}}" 
+      indicator-color="rgba(255,255,255,0.4)" 
+      indicator-active-color="#ffffff"
+      autoplay="{{true}}"
+      interval="3000"
+      duration="500"
+      circular="{{true}}"
+      bindchange="onSwiperChange"
+    >
+      <block wx:for="{{catInfo.photos}}" wx:key="*this">
+        <swiper-item>
+          <image 
+            class="cat-photo" 
+            src="{{item}}" 
+            mode="aspectFill"
+            binderror="onPhotoError"
+            data-index="{{index}}"
+          ></image>
+        </swiper-item>
+      </block>
+    </swiper>
+    
+    <!-- 如果只有一张照片，直接显示 -->
+    <image 
+      wx:else
+      class="cat-main-photo" 
+      src="{{catInfo.photos && catInfo.photos[0] ? catInfo.photos[0] : '/images/default-cat.jpg'}}" 
+      mode="aspectFill"
+      binderror="onPhotoError"
+    ></image>
+    
+    <!-- 收藏按钮 -->
+    <view class="favorite-btn {{isFavorite ? 'active' : ''}}" bindtap="toggleFavorite">
+      <text class="heart-icon">{{isFavorite ? '❤️' : '🤍'}}</text>
+    </view>
+    
+    <!-- 照片指示器 -->
+    <view class="photo-indicator" wx:if="{{catInfo.photos && catInfo.photos.length > 0}}">
+      <text class="photo-count">{{currentPhotoIndex + 1}}/{{catInfo.photos.length}}</text>
+    </view>
+  </view>
+
+  <!-- 猫咪基本信息 -->
+  <view class="info-section">
+    <view class="name-status-row">
+      <text class="cat-name">{{catInfo.name || '未命名猫咪'}}</text>
+      <view class="status-badge" style="background: {{getStatusColor(catInfo.current_status)}}">
+        <text class="status-text">{{catInfo.current_status_text || catInfo.current_status}}</text>
+      </view>
+    </view>
+    
+    <view class="basic-info-row">
+      <view class="info-item">
+        <text class="info-icon">🐱</text>
+        <text class="info-text">{{genderText || '未知性别'}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-icon">📅</text>
+        <text class="info-text">{{catInfo.age || '未知年龄'}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-icon">🎨</text>
+        <text class="info-text">{{catInfo.color || '未知颜色'}}</text>
+      </view>
+    </view>
+    
+    <!-- 位置信息 -->
+    <view class="location-row" wx:if="{{catInfo.location}}">
+      <text class="location-icon">📍</text>
+      <text class="location-text">{{catInfo.location}}</text>
+    </view>
+  </view>
+
+  <!-- 健康状况卡片 -->
+  <view class="health-card">
+    <view class="card-header">
+      <text class="card-icon">💊</text>
+      <text class="card-title">健康状况</text>
+    </view>
+    <view class="health-status">
+      <text class="status-label">健康状态</text>
+      <view class="status-value">
+        <text class="value-text">{{catInfo.health_status_text || catInfo.health_status}}</text>
+        <text class="status-emoji">{{getHealthEmoji(catInfo.health_status)}}</text>
+      </view>
+    </view>
+    
+    <view class="health-details">
+      <view class="detail-item">
+        <text class="detail-icon">✂️</text>
+        <text class="detail-label">绝育情况</text>
+        <text class="detail-value">{{sterilizationText || '未知'}}</text>
+      </view>
+      <view class="detail-item">
+        <text class="detail-icon">💉</text>
+        <text class="detail-label">疫苗接种</text>
+        <text class="detail-value">{{vaccinationText || '未知'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 领养状态卡片 -->
+  <view class="adoption-card">
+    <view class="card-header">
+      <text class="card-icon">🏠</text>
+      <text class="card-title">领养信息</text>
+    </view>
+    <view class="adoption-status">
+      <text class="status-label">领养状态</text>
+      <view class="status-value">
+        <text class="value-text">{{catInfo.adoption_status_text || catInfo.adoption_status}}</text>
+        <text class="status-emoji">{{getAdoptionEmoji(catInfo.adoption_status)}}</text>
+      </view>
+    </view>
+    
+    <view class="adoption-actions" wx:if="{{showAdoptionApply && canApplyAdoption}}">
+      <button class="adoption-btn" bindtap="applyAdoption" hover-class="btn-hover">
+        <text class="btn-icon">❤️</text>
+        <text class="btn-text">申请领养</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 性格描述卡片 -->
+  <view class="personality-card" wx:if="{{catInfo.personality}}">
+    <view class="card-header">
+      <text class="card-icon">💭</text>
+      <text class="card-title">性格特点</text>
+    </view>
+    <view class="card-content">
+      <text class="personality-text">{{catInfo.personality}}</text>
+    </view>
+  </view>
+
+  <!-- 详细描述卡片 -->
+  <view class="description-card" wx:if="{{catInfo.description}}">
+    <view class="card-header">
+      <text class="card-icon">📝</text>
+      <text class="card-title">详细描述</text>
+    </view>
+    <view class="card-content">
+      <text class="description-text">{{catInfo.description}}</text>
+    </view>
+  </view>
+
+  <!-- 操作记录 -->
+  <view class="history-card" wx:if="{{canEditCat}}">
+    <view class="card-header">
+      <text class="card-icon">📊</text>
+      <text class="card-title">操作记录</text>
+    </view>
+    <view class="history-items">
+      <view class="history-item" wx:if="{{catInfo.created_at}}">
+        <text class="history-icon">🆕</text>
+        <text class="history-label">创建时间</text>
+        <text class="history-value">{{formatTime(catInfo.created_at)}}</text>
+      </view>
+      <view class="history-item" wx:if="{{catInfo.created_by_name}}">
+        <text class="history-icon">👤</text>
+        <text class="history-label">创建者</text>
+        <text class="history-value">{{catInfo.created_by_name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 🔥 修改：底部只有救助按钮 -->
+  <view class="bottom-actions">
+    <view class="action-row">
+      <button 
+        class="action-btn rescue-btn" 
+        wx:if="{{canApplyRescue}}"
+        bindtap="applyRescue"
+        hover-class="btn-hover"
+      >
+        <text class="btn-icon">🆘</text>
+        <text class="btn-text">申请救助</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <view class="loading-content">
+      <text class="loading-spinner">🐾</text>
+      <text class="loading-text">加载中...</text>
+    </view>
+  </view>
+
+  <!-- 安全间距 -->
+  <view class="safe-bottom"></view>
+</view>

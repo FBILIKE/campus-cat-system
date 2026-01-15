@@ -1,0 +1,231 @@
+<!-- pages/rescue/list/list.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left">
+      <text class="nav-title">救助申请</text>
+    </view>
+    <view class="nav-right">
+      <view class="nav-action" bindtap="toggleFilter" wx:if="{{userRole === 'team_member' || userRole === 'team_leader'}}">
+        <image class="nav-icon" src="/images/icon-filter.png"></image>
+      </view>
+    </view>
+  </view>
+
+  <!-- 标签页 -->
+  <view class="tabs">
+    <view 
+      class="tab-item {{currentTab === 'all' ? 'active' : ''}}" 
+      data-tab="all"
+      bindtap="switchTab"
+    >
+      <text>全部</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'my' ? 'active' : ''}}" 
+      data-tab="my"
+      bindtap="switchTab"
+    >
+      <text>我的申请</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'pending' ? 'active' : ''}}" 
+      data-tab="pending"
+      bindtap="switchTab"
+      wx:if="{{userRole === 'team_member' || userRole === 'team_leader'}}"
+    >
+      <text>待处理</text>
+    </view>
+  </view>
+
+  <!-- 过滤器 -->
+  <view class="filter-container" wx:if="{{showFilter && (userRole === 'team_member' || userRole === 'team_leader')}}">
+    <view class="filter-section">
+      <text class="filter-title">状态筛选</text>
+      <view class="filter-options">
+        <view 
+          class="filter-option {{filterStatus === 'all' ? 'active' : ''}}"
+          data-status="all"
+          bindtap="selectStatusFilter"
+        >
+          <text>全部</text>
+        </view>
+        <view 
+          class="filter-option {{filterStatus === 'pending' ? 'active' : ''}}"
+          data-status="pending"
+          bindtap="selectStatusFilter"
+        >
+          <text>待处理</text>
+        </view>
+        <view 
+          class="filter-option {{filterStatus === 'assigned' ? 'active' : ''}}"
+          data-status="assigned"
+          bindtap="selectStatusFilter"
+        >
+          <text>已分配</text>
+        </view>
+        <view 
+          class="filter-option {{filterStatus === 'completed' ? 'active' : ''}}"
+          data-status="completed"
+          bindtap="selectStatusFilter"
+        >
+          <text>已完成</text>
+        </view>
+      </view>
+    </view>
+    
+    <view class="filter-section">
+      <text class="filter-title">紧急程度</text>
+      <view class="filter-options">
+        <view 
+          class="filter-option {{filterUrgency === 'all' ? 'active' : ''}}"
+          data-urgency="all"
+          bindtap="selectUrgencyFilter"
+        >
+          <text>全部</text>
+        </view>
+        <view 
+          class="filter-option {{filterUrgency === 'high' ? 'active' : ''}}"
+          data-urgency="high"
+          bindtap="selectUrgencyFilter"
+        >
+          <text>高</text>
+        </view>
+        <view 
+          class="filter-option {{filterUrgency === 'medium' ? 'active' : ''}}"
+          data-urgency="medium"
+          bindtap="selectUrgencyFilter"
+        >
+          <text>中</text>
+        </view>
+        <view 
+          class="filter-option {{filterUrgency === 'low' ? 'active' : ''}}"
+          data-urgency="low"
+          bindtap="selectUrgencyFilter"
+        >
+          <text>低</text>
+        </view>
+      </view>
+    </view>
+    
+    <view class="filter-actions">
+      <button class="filter-btn reset" bindtap="resetFilter">重置</button>
+      <button class="filter-btn apply" bindtap="toggleFilter">确定</button>
+    </view>
+  </view>
+
+  <!-- 申请列表 -->
+  <scroll-view 
+    class="list-container" 
+    scroll-y 
+    enable-back-to-top
+    bindscrolltolower="onReachBottom"
+  >
+    <!-- 申请卡片 -->
+    <view 
+      class="application-card" 
+      wx:for="{{applications}}" 
+      wx:key="id"
+      data-id="{{item.id}}"
+      data-index="{{index}}"
+      bindtap="viewApplicationDetail"
+    >
+      <!-- 状态栏 -->
+      <view class="application-header">
+        <view class="application-status">
+          <view class="status-badge status-{{item.status}}">
+            {{statusMap[item.status].text}}
+          </view>
+          <view class="urgency-badge urgency-{{item.urgency_level}}">
+            {{urgencyMap[item.urgency_level].text}}
+          </view>
+        </view>
+        <text class="application-time">{{item.timeText}}</text>
+      </view>
+
+      <!-- 猫咪信息 -->
+      <view class="application-content">
+        <text class="cat-name" wx:if="{{item.cat_name}}">{{item.cat_name}}</text>
+        <text class="cat-description" wx:else>{{item.cat_description}}</text>
+        <text class="location">
+          <image class="location-icon" src="/images/icon-location.png"></image>
+          {{item.location}}
+        </text>
+        <text class="situation">{{item.situation}}</text>
+      </view>
+
+      <!-- 照片预览 -->
+      <view class="application-photos" wx:if="{{item.photos && item.photos.length > 0}}">
+        <image 
+          class="preview-photo" 
+          src="{{item.photos[0]}}" 
+          mode="aspectFill"
+        ></image>
+        <text class="photo-count" wx:if="{{item.photos.length > 1}}">+{{item.photos.length - 1}}</text>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="application-actions" wx:if="{{userRole === 'team_member' || userRole === 'team_leader'}}">
+        <!-- 队员可接取待处理任务 -->
+        <view 
+          class="action-btn accept" 
+          wx:if="{{userRole === 'team_member' && item.status === 'pending'}}"
+          data-id="{{item.id}}"
+          data-index="{{index}}"
+          catchtap="acceptTask"
+        >
+          接取任务
+        </view>
+        
+        <!-- 队员可完成任务 -->
+        <view 
+          class="action-btn complete" 
+          wx:if="{{userRole === 'team_member' && item.status === 'assigned'}}"
+          data-id="{{item.id}}"
+          data-index="{{index}}"
+          catchtap="completeTask"
+        >
+          完成任务
+        </view>
+        
+        <!-- 队长可分配任务 -->
+        <view 
+          class="action-btn assign" 
+          wx:if="{{userRole === 'team_leader' && item.status === 'pending'}}"
+          data-id="{{item.id}}"
+          data-index="{{index}}"
+          catchtap="assignTask"
+        >
+          分配任务
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-container" wx:if="{{loading}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && applications.length === 0}}">
+      <image class="empty-icon" src="/images/empty-rescue.png"></image>
+      <text class="empty-text">暂无救助申请</text>
+      <button 
+        class="empty-btn" 
+        bindtap="goToApply"
+        wx:if="{{userRole === 'student'}}"
+      >
+        去申请救助
+      </button>
+    </view>
+
+    <!-- 没有更多 -->
+    <view class="no-more" wx:if="{{!loading && !hasMore && applications.length > 0}}">
+      <text>没有更多申请了</text>
+    </view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

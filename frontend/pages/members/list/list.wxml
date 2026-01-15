@@ -1,0 +1,254 @@
+<!-- pages/members/list/list.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <image class="nav-icon" src="/images/icon-back.png"></image>
+    </view>
+    <text class="nav-title">队员管理</text>
+    <view class="nav-right">
+      <view class="nav-action" bindtap="toggleSearch">
+        <image class="nav-icon" src="/images/icon-search.png"></image>
+      </view>
+    </view>
+  </view>
+
+  <!-- 标签页 -->
+  <view class="tabs">
+    <view 
+      class="tab-item {{currentTab === 'all' ? 'active' : ''}}" 
+      data-tab="all"
+      bindtap="switchTab"
+    >
+      <text>全部成员</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'team_member' ? 'active' : ''}}" 
+      data-tab="team_member"
+      bindtap="switchTab"
+    >
+      <text>队员</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'team_leader' ? 'active' : ''}}" 
+      data-tab="team_leader"
+      bindtap="switchTab"
+    >
+      <text>队长</text>
+    </view>
+  </view>
+
+  <!-- 搜索框 -->
+  <view class="search-container" wx:if="{{showSearch}}">
+    <view class="search-box">
+      <image class="search-icon" src="/images/icon-search.png"></image>
+      <input 
+        class="search-input" 
+        type="text" 
+        placeholder="搜索队员姓名或学号"
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+      />
+      <view class="search-cancel" bindtap="toggleSearch">取消</view>
+    </view>
+  </view>
+
+  <!-- 添加队员按钮 -->
+  <view class="add-member-section" wx:if="{{currentTab === 'team_member'}}">
+    <button class="add-member-btn" bindtap="showAddMemberModal">
+      <image class="add-icon" src="/images/icon-add.png"></image>
+      <text>添加队员</text>
+    </button>
+  </view>
+
+  <!-- 队员列表 -->
+  <scroll-view 
+    class="members-container" 
+    scroll-y 
+    enable-back-to-top
+    bindscrolltolower="onReachBottom"
+  >
+    <!-- 队员卡片 -->
+    <view 
+      class="member-card" 
+      wx:for="{{members}}" 
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="viewMemberDetail"
+    >
+      <!-- 队员信息 -->
+      <view class="member-info">
+        <image 
+          class="member-avatar" 
+          src="{{item.avatar_url ? item.avatar_url : '/images/default-avatar.png'}}"
+        ></image>
+        <view class="member-detail">
+          <text class="member-name">{{item.real_name || item.username}}</text>
+          <view class="member-meta">
+            <text class="member-id">{{item.username}}</text>
+            <text class="member-role">
+              {{item.role === 'team_member' ? '队员' : '队长'}}
+            </text>
+            <view class="member-status status-{{item.status}}">
+              {{item.status_text}}
+            </view>
+          </view>
+          <view class="member-department">
+            <image class="department-icon" src="/images/icon-department.png"></image>
+            <text class="department-text">{{item.department || '未填写'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="member-actions" catchtap="stopPropagation">
+        <!-- 查看统计 -->
+        <view 
+          class="action-btn stats" 
+          data-id="{{item.id}}"
+          catchtap="viewMemberStats"
+        >
+          <image class="action-icon" src="/images/icon-stats.png"></image>
+          <text>统计</text>
+        </view>
+        
+        <!-- 启用/停用 -->
+        <view 
+          class="action-btn status" 
+          data-id="{{item.id}}"
+          data-status="{{item.status}}"
+          data-name="{{item.real_name || item.username}}"
+          catchtap="updateMemberStatus"
+        >
+          <image 
+            class="action-icon" 
+            src="/images/icon-{{item.status === 'active' ? 'pause' : 'play'}}.png"
+          ></image>
+          <text>{{item.status === 'active' ? '停用' : '启用'}}</text>
+        </view>
+        
+        <!-- 移除队员（只对队员显示） -->
+        <view 
+          class="action-btn remove" 
+          wx:if="{{item.role === 'team_member'}}"
+          data-id="{{item.id}}"
+          data-name="{{item.real_name || item.username}}"
+          catchtap="removeMember"
+        >
+          <image class="action-icon" src="/images/icon-remove.png"></image>
+          <text>移除</text>
+        </view>
+        
+        <!-- 转移队长（只对其他队长显示） -->
+        <view 
+          class="action-btn transfer" 
+          wx:if="{{item.role === 'team_leader' && item.id !== userInfo.id}}"
+          data-id="{{item.id}}"
+          data-name="{{item.real_name || item.username}}"
+          catchtap="showTransferLeaderModal"
+        >
+          <image class="action-icon" src="/images/icon-transfer.png"></image>
+          <text>转交</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-container" wx:if="{{loading}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && members.length === 0}}">
+      <image class="empty-icon" src="/images/empty-member.png"></image>
+      <text class="empty-text">暂无成员</text>
+      <text class="empty-desc" wx:if="{{currentTab === 'team_member'}}">点击上方按钮添加队员</text>
+      <text class="empty-desc" wx:if="{{currentTab === 'team_leader'}}">你是唯一的队长</text>
+      <button 
+        class="empty-btn" 
+        bindtap="showAddMemberModal"
+        wx:if="{{currentTab === 'team_member'}}"
+      >
+        添加队员
+      </button>
+    </view>
+
+    <!-- 没有更多 -->
+    <view class="no-more" wx:if="{{!loading && !hasMore && members.length > 0}}">
+      <text>没有更多成员了</text>
+    </view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+
+  <!-- 添加队员弹窗 -->
+  <view class="modal-overlay" wx:if="{{showAddMember}}" bindtap="hideAddMemberModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">添加队员</text>
+        <view class="modal-close" bindtap="hideAddMemberModal">
+          <image class="close-icon" src="/images/icon-close.png"></image>
+        </view>
+      </view>
+      <view class="modal-body">
+        <view class="input-group">
+          <text class="input-label">学号/工号</text>
+          <input 
+            class="modal-input" 
+            type="text" 
+            placeholder="请输入队员的学号或工号"
+            value="{{newMemberUsername}}"
+            bindinput="onNewMemberInput"
+          />
+          <text class="input-tip">该用户必须已在系统中注册</text>
+        </view>
+      </view>
+      <view class="modal-actions">
+        <button 
+          class="modal-btn cancel" 
+          bindtap="hideAddMemberModal"
+          disabled="{{addingMember}}"
+        >
+          取消
+        </button>
+        <button 
+          class="modal-btn confirm" 
+          bindtap="addMember"
+          disabled="{{addingMember || !newMemberUsername.trim()}}"
+          loading="{{addingMember}}"
+        >
+          {{addingMember ? '添加中...' : '添加'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 转移队长弹窗 -->
+  <view class="modal-overlay" wx:if="{{showTransferModal}}" bindtap="hideTransferModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">转移队长权限</text>
+        <view class="modal-close" bindtap="hideTransferModal">
+          <image class="close-icon" src="/images/icon-close.png"></image>
+        </view>
+      </view>
+      <view class="modal-body">
+        <text class="transfer-text">确定要将队长权限转移给</text>
+        <text class="transfer-name">{{selectedMemberName}}</text>
+        <text class="transfer-text">吗？</text>
+        <text class="transfer-warning">转移后你将变为普通队员</text>
+      </view>
+      <view class="modal-actions">
+        <button class="modal-btn cancel" bindtap="hideTransferModal">
+          取消
+        </button>
+        <button class="modal-btn confirm" bindtap="confirmTransferLeader">
+          确认转移
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

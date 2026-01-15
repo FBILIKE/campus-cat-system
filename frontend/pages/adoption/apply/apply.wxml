@@ -1,0 +1,188 @@
+<!-- pages/adoption/apply/apply.wxml - 紧急修复版 -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <text class="nav-back">‹ 返回</text>
+    </view>
+    <text class="nav-title">领养申请</text>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 表单区域 -->
+  <scroll-view class="form-container" scroll-y enable-back-to-top>
+    <!-- 猫咪信息 -->
+    <view class="form-section" wx:if="{{catInfo}}">
+      <view class="section-header">
+        <text class="section-title">领养猫咪</text>
+      </view>
+      
+      <view class="cat-info-card">
+        <image 
+          class="cat-avatar" 
+          src="{{catInfo.avatar_url ? catInfo.avatar_url : '/images/default-cat.jpg'}}"
+          mode="aspectFill"
+        ></image>
+        <view class="cat-details">
+          <text class="cat-name">{{catInfo.name}}</text>
+          <view class="cat-tags">
+            <view class="cat-tag">
+              <text class="tag-icon">♂♀</text>
+              <text class="tag-text">
+                {{catInfo.gender === 'male' ? '公' : (catInfo.gender === 'female' ? '母' : '未知')}}
+              </text>
+            </view>
+            <view class="cat-tag">
+              <text class="tag-icon">🐱</text>
+              <text class="tag-text">{{catInfo.age ? catInfo.age : '未知'}}</text>
+            </view>
+            <view class="cat-tag">
+              <text class="tag-icon">🎨</text>
+              <text class="tag-text">{{catInfo.color ? catInfo.color : '未知'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 申请信息 -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title">申请信息</text>
+        <text class="section-tip">请认真填写以下信息</text>
+      </view>
+      
+      <!-- 领养申请理由 -->
+      <view class="form-item required">
+        <text class="form-label">领养申请理由</text>
+        <textarea 
+          class="form-textarea" 
+          placeholder="请详细说明您想要领养这只猫咪的原因和计划" 
+          placeholder-class="placeholder"
+          value="{{applicationText}}"
+          bindinput="onApplicationInput"
+          maxlength="500"
+        />
+        <text class="char-count">{{applicationText.length}}/500</text>
+      </view>
+      
+      <!-- 居住条件 -->
+      <view class="form-item required">
+        <text class="form-label">居住条件</text>
+        <textarea 
+          class="form-textarea" 
+          placeholder="请描述您的居住环境（如：公寓/住宅、有无阳台、有无其他宠物等）" 
+          placeholder-class="placeholder"
+          value="{{livingConditions}}"
+          bindinput="onLivingConditionsInput"
+          maxlength="500"
+        />
+        <text class="char-count">{{livingConditions.length}}/500</text>
+      </view>
+      
+      <!-- 养宠经验 -->
+      <view class="form-item">
+        <text class="form-label">养宠经验</text>
+        <textarea 
+          class="form-textarea" 
+          placeholder="请描述您是否有养宠经验，以及相关的经历" 
+          placeholder-class="placeholder"
+          value="{{experience}}"
+          bindinput="onExperienceInput"
+          maxlength="300"
+        />
+        <text class="char-count">{{experience.length}}/300</text>
+      </view>
+    </view>
+
+    <!-- 证明材料 -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title">证明材料</text>
+        <text class="section-subtitle">最多上传5张照片</text>
+      </view>
+      
+      <view class="photos-grid">
+        <!-- 已上传的照片 -->
+        <view 
+          class="photo-item" 
+          wx:for="{{proofPhotos}}" 
+          wx:key="*this"
+          data-index="{{index}}"
+          bindtap="removePhoto"
+        >
+          <image class="photo-image" src="{{item}}" mode="aspectFill"></image>
+          <view class="photo-remove">×</view>
+        </view>
+        
+        <!-- 添加照片按钮 -->
+        <view 
+          class="photo-add" 
+          wx:if="{{proofPhotos.length < 5}}"
+          bindtap="chooseProofPhotos"
+        >
+          <text class="add-icon">+</text>
+          <text class="add-text">添加照片</text>
+        </view>
+      </view>
+      
+      <text class="photo-tip">可上传住房证明、工作证明等相关材料照片</text>
+    </view>
+
+    <!-- 注意事项 -->
+    <view class="form-section tips-section">
+      <view class="section-header">
+        <text class="section-title">注意事项</text>
+      </view>
+      
+      <view class="tip-item">
+        <text class="tip-icon">⚠️</text>
+        <text class="tip-text">领养需要经过队长审核，请确保信息真实有效</text>
+      </view>
+      
+      <view class="tip-item">
+        <text class="tip-icon">⚠️</text>
+        <text class="tip-text">领养后需要每月提交一次领养反馈报告</text>
+      </view>
+      
+      <view class="tip-item">
+        <text class="tip-icon">⚠️</text>
+        <text class="tip-text">如果无法继续饲养，请及时联系爱猫小队</text>
+      </view>
+    </view>
+
+    <!-- 🔥 紧急修复：最简单的测试按钮 -->
+    <view class="test-section">
+      <!-- 简单按钮，先测试是否能点击 -->
+      <view class="simple-btn" bindtap="testSimpleClick">
+        <text>测试点击这里</text>
+      </view>
+    </view>
+
+    <!-- 🔥 紧急修复：简化提交按钮 -->
+    <view class="submit-section">
+      <!-- 方案1：使用最简单的view -->
+      <view class="simple-submit-btn" bindtap="submitApplication">
+        <text class="submit-text">{{submitting ? '提交中...' : '提交领养申请'}}</text>
+      </view>
+      
+      <!-- 方案2：保留原按钮作为备选 -->
+      <button 
+        class="submit-btn-original" 
+        bindtap="submitApplicationFromButton"
+        disabled="{{submitting}}"
+        loading="{{submitting}}"
+        style="display: none;"
+      >
+        {{submitting ? '提交中...' : '提交领养申请'}}
+      </button>
+      
+      <text class="agreement-tip">
+        提交即表示您同意《校园流浪猫领养协议》
+      </text>
+    </view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

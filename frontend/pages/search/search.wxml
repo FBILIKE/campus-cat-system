@@ -1,0 +1,279 @@
+<!-- pages/search/search.wxml - 用表情替换图片 -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <text class="nav-icon">←</text>
+    </view>
+    <text class="nav-title">搜索</text>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 搜索页面内容 -->
+  <view wx:if="{{!showResults}}">
+    <!-- 搜索框 -->
+    <view class="search-box-container">
+      <view class="search-box">
+        <text class="search-icon">🔍</text>
+        <input 
+          class="search-input" 
+          type="text" 
+          placeholder="搜索猫咪、动态.."
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchConfirm"
+          focus
+        />
+      </view>
+    </view>
+
+    <!-- 搜索类型选择 -->
+    <view class="search-type-container">
+      <view class="search-type-tabs">
+        <view 
+          class="type-tab {{searchType === 'all' ? 'active' : ''}}"
+          data-type="all"
+          bindtap="selectSearchType"
+        >
+          <text>全部</text>
+        </view>
+        <view 
+          class="type-tab {{searchType === 'cats' ? 'active' : ''}}"
+          data-type="cats"
+          bindtap="selectSearchType"
+        >
+          <text>猫咪</text>
+        </view>
+        <view 
+          class="type-tab {{searchType === 'posts' ? 'active' : ''}}"
+          data-type="posts"
+          bindtap="selectSearchType"
+        >
+          <text>动态</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 搜索历史 -->
+    <view class="history-container" wx:if="{{searchHistory.length > 0}}">
+      <view class="history-header">
+        <text class="history-title">搜索历史</text>
+        <view class="history-clear" bindtap="clearSearchHistory">
+          <text class="clear-icon">🗑️</text>
+        </view>
+      </view>
+      <view class="history-list">
+        <view 
+          class="history-item" 
+          wx:for="{{searchHistory}}" 
+          wx:key="*this"
+          data-keyword="{{item}}"
+          bindtap="searchFromHistory"
+        >
+          <text class="history-icon">🕐</text>
+          <text class="history-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 热门搜索 -->
+    <view class="hot-container">
+      <view class="history-header">
+        <text class="history-title">热门搜索</text>
+      </view>
+      <view class="hot-list">
+        <view 
+          class="hot-item" 
+          wx:for="{{['橘座', '小黑', '救助', '领养', '猫咪动态']}}" 
+          wx:key="*this"
+          data-keyword="{{item}}"
+          bindtap="searchFromHistory"
+        >
+          <text class="hot-icon">🔥</text>
+          <text class="hot-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索结果页面 -->
+  <view wx:else>
+  <!-- 在搜索结果页面添加 -->
+<view wx:if="{{errorMessage}}" class="error-message">
+  <text>{{errorMessage}}</text>
+  <button class="retry-button" bindtap="onRetry">重试</button>
+  <button class="stop-button" bindtap="stopLoading" wx:if="{{loading}}">停止加载</button>
+</view>
+
+
+    <!-- 搜索框 -->
+    <view class="search-box-container result-search-box">
+      <view class="search-box">
+        <text class="search-icon">🔍</text>
+        <input 
+          class="search-input" 
+          type="text" 
+          placeholder="搜索猫咪、动态或用户"
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchConfirm"
+        />
+      </view>
+    </view>
+
+    <!-- 结果类型标签 -->
+    <view class="result-tabs" wx:if="{{searchType === 'all'}}">
+      <view 
+        class="result-tab {{currentTab === 'cats' ? 'active' : ''}}"
+        data-tab="cats"
+        bindtap="switchResultTab"
+      >
+        <text>猫咪</text>
+        <view class="tab-count" wx:if="{{searchResults.cats.length > 0}}">
+          {{searchResults.cats.length}}
+        </view>
+      </view>
+      <view 
+        class="result-tab {{currentTab === 'posts' ? 'active' : ''}}"
+        data-tab="posts"
+        bindtap="switchResultTab"
+      >
+        <text>动态</text>
+        <view class="tab-count" wx:if="{{searchResults.posts.length > 0}}">
+          {{searchResults.posts.length}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 搜索结果 -->
+    <scroll-view 
+      class="results-container" 
+      scroll-y 
+      enable-back-to-top
+      bindscrolltolower="onReachBottom"
+    >
+      <!-- 猫咪搜索结果 -->
+      <view 
+        class="result-section" 
+        wx:if="{{searchType === 'all' ? currentTab === 'cats' : searchType === 'cats'}}"
+      >
+        <view class="result-section-title" wx:if="{{searchType === 'all'}}">
+          <text>猫咪结果</text>
+          <text class="result-count">{{searchResults.cats.length}}个</text>
+        </view>
+        
+        <view class="cat-results">
+          <view 
+            class="cat-result-item" 
+            wx:for="{{searchResults.cats}}" 
+            wx:key="id"
+            data-id="{{item.id}}"
+            bindtap="viewCatDetail"
+          >
+            <view class="cat-avatar">
+              <text wx:if="{{!item.avatar_url || item.avatar_url === '/images/default-cat.jpg'}}">🐱</text>
+              <image 
+                wx:else
+                class="cat-avatar-img" 
+                src="{{item.avatar_url}}"
+              ></image>
+            </view>
+            <view class="cat-info">
+              <text class="cat-name">{{item.name}}</text>
+              <view class="cat-tags">
+                <view class="cat-tag">
+                  <text class="tag-text">{{item.gender === 'male' ? '公' : (item.gender === 'female' ? '母' : '未知')}}</text>
+                </view>
+                <view class="cat-tag">
+                  <text class="tag-text">{{item.age || '未知'}}</text>
+                </view>
+                <view class="cat-tag">
+                  <text class="tag-text">{{item.color || '未知'}}</text>
+                </view>
+              </view>
+              <text class="cat-desc">{{item.description || '暂无描述'}}</text>
+            </view>
+          </view>
+        </view>
+        
+        <view class="no-results" wx:if="{{searchResults.cats.length === 0}}">
+          <text class="no-results-icon">😿</text>
+          <text class="no-results-text">没有找到相关猫咪</text>
+        </view>
+      </view>
+
+      <!-- 动态搜索结果 -->
+      <view 
+        class="result-section" 
+        wx:if="{{searchType === 'all' ? currentTab === 'posts' : searchType === 'posts'}}"
+      >
+        <view class="result-section-title" wx:if="{{searchType === 'all'}}">
+          <text>动态结果</text>
+          <text class="result-count">{{searchResults.posts.length}}个</text>
+        </view>
+        
+        <view class="post-results">
+          <view 
+            class="post-result-item" 
+            wx:for="{{searchResults.posts}}" 
+            wx:key="id"
+            data-id="{{item.id}}"
+            bindtap="viewPostDetail"
+          >
+            <view class="post-header">
+              <view class="user-avatar">
+                <text wx:if="{{!item.user_avatar || item.user_avatar === '/images/default-avatar.png'}}">👤</text>
+                <image 
+                  wx:else
+                  class="user-avatar-img" 
+                  src="{{item.user_avatar}}"
+                ></image>
+              </view>
+              <view class="user-info">
+                <text class="username">{{item.user_name}}</text>
+                <text class="post-time">{{item.created_at}}</text>
+              </view>
+            </view>
+            <view class="post-content">
+              <text class="post-title" wx:if="{{item.title}}">{{item.title}}</text>
+              <text class="post-text">{{item.content}}</text>
+            </view>
+            <view class="post-stats">
+              <view class="stat-item">
+                <text class="stat-icon">❤️</text>
+                <text class="stat-text">{{item.like_count || 0}}</text>
+              </view>
+              <view class="stat-item">
+                <text class="stat-icon">💬</text>
+                <text class="stat-text">{{item.comment_count || 0}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+        
+        <view class="no-results" wx:if="{{searchResults.posts.length === 0}}">
+          <text class="no-results-icon">📝</text>
+          <text class="no-results-text">没有找到相关动态</text>
+        </view>
+      </view>
+
+      <!-- 修改加载状态部分 -->
+<view class="loading-container" wx:if="{{loading}}">
+  <view class="loading-spinner"></view>
+  <text class="loading-text">搜索中...</text>
+  <button class="stop-loading-btn" bindtap="stopLoading">停止</button>
+</view>
+
+      <!-- 没有更多 -->
+      <view 
+        class="no-more" 
+        wx:if="{{!loading && !hasMore && ((searchType === 'cats' && searchResults.cats.length > 0) || (searchType === 'posts' && searchResults.posts.length > 0))}}"
+      >
+        <text>没有更多结果了</text>
+      </view>
+
+      <!-- 底部安全距离 -->
+      <view class="safe-bottom"></view>
+    </scroll-view>
+  </view>
+</view>

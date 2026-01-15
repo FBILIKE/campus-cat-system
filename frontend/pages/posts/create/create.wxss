@@ -1,0 +1,644 @@
+/* pages/posts/create/create.wxss */
+.page-container {
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+/* 导航栏 */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 30rpx;
+  background-color: #fff;
+  border-bottom: 1rpx solid #eee;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.nav-left, .nav-right {
+  display: flex;
+  align-items: center;
+}
+
+.nav-icon {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.nav-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.nav-text {
+  font-size: 28rpx;
+  padding: 10rpx 15rpx;
+}
+
+.nav-text.delete {
+  color: #f44336;
+}
+
+/* 表单容器 */
+.form-container {
+  height: calc(100vh - 88rpx);
+  padding-top: 88rpx;
+}
+
+/* 表单区块 */
+.form-section {
+  background-color: #fff;
+  margin: 20rpx 30rpx;
+  padding: 30rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+
+.section-header {
+  margin-bottom: 30rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 5rpx;
+}
+
+.section-subtitle {
+  font-size: 24rpx;
+  color: #999;
+  display: block;
+  margin-left: 10rpx;
+}
+
+/* 表单项 */
+.form-item {
+  margin-bottom: 30rpx;
+}
+
+.form-item:last-child {
+  margin-bottom: 0;
+}
+
+.form-item.required .form-label::before {
+  content: "* ";
+  color: #ff6b6b;
+}
+
+.form-label {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 15rpx;
+}
+
+.form-input {
+  width: 100%;
+  height: 80rpx;
+  padding: 0 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  color: #333;
+  border: 1rpx solid #e0e0e0;
+  transition: border-color 0.3s;
+}
+
+.form-input:focus {
+  border-color: #ff6b6b;
+}
+
+.form-textarea {
+  width: 100%;
+  min-height: 200rpx;
+  padding: 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.4;
+  border: 1rpx solid #e0e0e0;
+  transition: border-color 0.3s;
+}
+
+.form-textarea:focus {
+  border-color: #ff6b6b;
+}
+
+.placeholder {
+  color: #999;
+}
+
+.char-count {
+  display: block;
+  text-align: right;
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 10rpx;
+}
+
+/* 猫咪选择器 */
+.cat-selector {
+  margin-top: 10rpx;
+}
+
+.cat-selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 10rpx;
+  border: 1rpx solid #e0e0e0;
+}
+
+.cat-selected text {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.remove-btn {
+  padding: 10rpx 20rpx;
+  background-color: #ff6b6b;
+  color: white;
+  border-radius: 6rpx;
+  font-size: 24rpx;
+}
+
+.select-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 10rpx;
+  border: 1rpx solid #e0e0e0;
+}
+
+.select-btn text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.select-icon {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+/* 照片网格 */
+.photos-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.photo-item {
+  position: relative;
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 10rpx;
+  overflow: hidden;
+}
+
+.photo-image {
+  width: 100%;
+  height: 100%;
+}
+
+.photo-remove {
+  position: absolute;
+  top: 10rpx;
+  right: 10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  background-color: rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.remove-icon {
+  width: 20rpx;
+  height: 20rpx;
+}
+
+.photo-add {
+  width: 200rpx;
+  height: 200rpx;
+  border: 2rpx dashed #ddd;
+  border-radius: 10rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  background-color: #fafafa;
+}
+
+.add-icon {
+  width: 60rpx;
+  height: 60rpx;
+  margin-bottom: 20rpx;
+}
+
+.add-text {
+  font-size: 24rpx;
+}
+
+/* 提交区块 */
+.submit-section {
+  margin: 40rpx 30rpx;
+  text-align: center;
+}
+
+.submit-btn {
+  width: 100%;
+  height: 90rpx;
+  background-color: #ff6b6b;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 600;
+  border-radius: 45rpx;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.3s;
+}
+
+.submit-btn::after {
+  border: none;
+}
+
+.submit-btn[disabled] {
+  background-color: #ffb8b8;
+  color: #fff;
+}
+
+.submit-btn:not([disabled]):active {
+  background-color: #ff5252;
+}
+
+/* 底部安全距离 */
+.safe-bottom {
+  height: 100rpx;
+}
+
+/* 弹窗样式 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.modal-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-content {
+  width: 600rpx;
+  max-height: 70vh;
+  background-color: #fff;
+  border-radius: 20rpx;
+  overflow: hidden;
+  transform: translateY(50rpx);
+  transition: transform 0.3s ease;
+}
+
+.modal-overlay.show .modal-content {
+  transform: translateY(0);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.modal-close {
+  padding: 10rpx;
+}
+
+.close-icon {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.modal-body {
+  max-height: 60vh;
+}
+
+/* 猫咪选项 */
+.cat-option {
+  display: flex;
+  align-items: center;
+  padding: 25rpx 30rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+  transition: background-color 0.3s;
+}
+
+.cat-option:active {
+  background-color: #f8f9fa;
+}
+
+.cat-option:last-child {
+  border-bottom: none;
+}
+
+.cat-option-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 10rpx;
+  margin-right: 20rpx;
+}
+
+.cat-option-info {
+  flex: 1;
+}
+
+.cat-option-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #333;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.cat-option-status {
+  display: block;
+}
+
+.status-tag {
+  display: inline-block;
+  padding: 6rpx 15rpx;
+  border-radius: 15rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #fff;
+  background-color: #757575;
+}
+
+.status-tag.available {
+  background-color: #4CAF50;
+}
+
+.status-tag.pending {
+  background-color: #FF9800;
+}
+
+.status-tag.not_available {
+  background-color: #757575;
+}
+
+/* 无猫咪数据 */
+.no-cats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 30rpx;
+}
+
+.no-cats-icon {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 30rpx;
+  opacity: 0.5;
+}
+
+.no-cats-text {
+  font-size: 28rpx;
+  color: #999;
+  text-align: center;
+}
+/* 在 create.wxss 中添加 */
+.debug-info {
+  background: #f5f5f5;
+  padding: 10rpx;
+  margin-top: 20rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  color: #666;
+}
+
+.debug-info text {
+  display: block;
+  margin: 5rpx 0;
+}
+
+.submit-btn-hover {
+  opacity: 0.8;
+}
+
+/* 确保按钮样式正确 */
+.submit-btn {
+  background-color: #07c160;
+  color: white;
+  border-radius: 8rpx;
+  margin: 30rpx 0;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 32rpx;
+}
+
+.submit-btn[disabled] {
+  background-color: #ccc !important;
+  color: #999 !important;
+  opacity: 0.6;
+}
+/* 审核提示弹窗样式 */
+.audit-modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.audit-modal-content {
+  width: 85%;
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 60rpx 40rpx 40rpx;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.audit-modal-icon {
+  margin-bottom: 40rpx;
+}
+
+.audit-modal-icon .iconfont {
+  font-size: 100rpx;
+  color: #07c160;
+}
+
+.audit-modal-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 30rpx;
+}
+
+.audit-modal-message {
+  font-size: 30rpx;
+  color: #666;
+  line-height: 1.6;
+  text-align: left;
+  white-space: pre-line;
+  margin-bottom: 50rpx;
+}
+
+.audit-modal-buttons {
+  display: flex;
+  justify-content: center;
+}
+
+.audit-modal-button {
+  width: 200rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  background-color: #07c160;
+  color: #fff;
+  border-radius: 40rpx;
+  font-size: 32rpx;
+  border: none;
+}
+
+.audit-modal-button:after {
+  border: none;
+}
+/* ✅ 新增：审核弹窗样式 */
+.audit-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.audit-modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.audit-modal-content {
+  position: relative;
+  width: 85%;
+  background: white;
+  border-radius: 16rpx;
+  z-index: 10000;
+  overflow: hidden;
+}
+
+.audit-modal-header {
+  padding: 30rpx;
+  text-align: center;
+  border-bottom: 1rpx solid #f0f0f0;
+  position: relative;
+}
+
+.audit-modal-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.audit-modal-close {
+  position: absolute;
+  right: 30rpx;
+  top: 30rpx;
+  font-size: 40rpx;
+  color: #999;
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  text-align: center;
+}
+
+.audit-modal-body {
+  padding: 40rpx 30rpx;
+  text-align: center;
+}
+
+.audit-icon {
+  width: 100rpx;
+  height: 100rpx;
+  background: #07c160;
+  color: white;
+  border-radius: 50%;
+  font-size: 60rpx;
+  line-height: 100rpx;
+  margin: 0 auto 30rpx;
+}
+
+.audit-message {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.audit-modal-footer {
+  padding: 30rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.audit-modal-btn {
+  width: 100%;
+  height: 80rpx;
+  line-height: 80rpx;
+  background: #07c160;
+  color: white;
+  border-radius: 40rpx;
+  font-size: 30rpx;
+  border: none;
+}
+
+.audit-modal-btn:after {
+  border: none;
+}

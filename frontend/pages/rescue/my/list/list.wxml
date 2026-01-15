@@ -1,0 +1,104 @@
+<!-- pages/rescue/my/list/list.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <text class="nav-icon">←</text>
+    </view>
+    <text class="nav-title">我的救助申请</text>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 申请列表 -->
+  <scroll-view 
+    class="list-container" 
+    scroll-y 
+    enable-back-to-top
+    bindscrolltolower="onReachBottom"
+    refresher-enabled="{{true}}"
+    bindrefresherrefresh="onPullDownRefresh"
+  >
+    <!-- 申请卡片 -->
+    <view 
+      class="application-card" 
+      wx:for="{{applications}}" 
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="viewApplicationDetail"
+    >
+      <!-- 状态栏 -->
+      <view class="application-header">
+        <view class="status-section">
+          <view class="status-badge status-{{item.status}}">
+            {{statusMap[item.status].text}}
+          </view>
+          <view class="urgency-badge urgency-{{item.urgency_level}}">
+            {{urgencyMap[item.urgency_level].text}}
+          </view>
+        </view>
+        <text class="application-time">{{item.timeText}}</text>
+      </view>
+
+      <!-- 猫咪信息 -->
+      <view class="application-content">
+        <text class="cat-name" wx:if="{{item.cat_name}}">🐱 {{item.cat_name}}</text>
+        <text class="cat-description" wx:else>{{item.cat_description || '未命名猫咪'}}</text>
+        
+        <view class="location-info">
+          <text class="location-icon">📍</text>
+          <text class="location-text">{{item.location}}</text>
+        </view>
+        
+        <text class="situation">{{item.situation}}</text>
+      </view>
+
+      <!-- 照片预览 -->
+      <view class="application-photos" wx:if="{{item.photos && item.photos.length > 0}}">
+        <image 
+          class="preview-photo" 
+          src="{{item.photos[0]}}" 
+          mode="aspectFill"
+        ></image>
+        <text class="photo-count" wx:if="{{item.photos.length > 1}}">📸 +{{item.photos.length - 1}}</text>
+      </view>
+
+      <!-- 队员信息（如果已分配） -->
+      <view class="assigned-info" wx:if="{{item.assigned_to_name && item.status !== 'pending'}}">
+        <text>👤 处理人：{{item.assigned_to_name}}</text>
+      </view>
+
+      <!-- 处理反馈 -->
+      <view class="feedback-info" wx:if="{{item.feedback}}">
+        <text class="feedback-label">💬 处理反馈：</text>
+        <text class="feedback-content">{{item.feedback}}</text>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-container" wx:if="{{loading}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && applications.length === 0}}">
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">暂无救助申请记录</text>
+      <text class="empty-tip">你还没有提交过救助申请</text>
+      <button 
+        class="empty-btn" 
+        bindtap="goToRescueApply"
+      >
+        🆘 提交救助申请
+      </button>
+    </view>
+
+    <!-- 没有更多 -->
+    <view class="no-more" wx:if="{{!loading && !hasMore && applications.length > 0}}">
+      <text>—— 没有更多了 ——</text>
+    </view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

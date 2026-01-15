@@ -1,0 +1,87 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/register/register",
+    "pages/index/index",
+    "pages/search/search",
+    "pages/notifications/list/list",
+    "pages/cats/list/list",
+    "pages/cats/detail/detail",
+    "pages/cats/favorites/favorites",
+    "pages/cats/create/create",
+    "pages/cats/edit/edit",
+    "pages/rescue/apply/apply",
+    "pages/rescue/list/list",
+    "pages/rescue/tasks/tasks",
+    "pages/rescue/detail/detail",
+    "pages/adoption/apply/apply",
+    "pages/adoption/my/my",
+    "pages/adoption/my-feedback/feedback",
+    "pages/adoption/review/review",
+    "pages/adoption/track/track",
+    "pages/posts/list/list",
+    "pages/posts/create/create",
+    "pages/posts/detail/detail",
+    "pages/profile/profile",
+    "pages/profile/edit/edit",
+    "pages/profile/settings/settings",
+    "pages/tasks/assign/assign",
+    "pages/adoption/detail/detail",
+    "pages/adoption/track-detail/detail",
+    "pages/adoption/feedbacks/feedbacks",
+    "pages/adoption/my-feedback/list/list",
+    "pages/adoption/my-feedback/submit/submit",
+    "pages/rescue/my/list/list",
+    "pages/rescue/my/detail/detail",
+    "pages/rescue/task-detail/task-detail",
+    "pages/adoption/my-feedback/feedback-detail/feedback-detail"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#ff6b6b",
+    "navigationBarTitleText": "校园流浪猫",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f8f9fa",
+    "enablePullDownRefresh": true
+  },
+  "tabBar": {
+    "color": "#999",
+    "selectedColor": "#ff6b6b",
+    "backgroundColor": "#fff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/tab/home.png",
+        "selectedIconPath": "images/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/cats/list/list",
+        "text": "萌猫库",
+        "iconPath": "images/tab/cat.png",
+        "selectedIconPath": "images/tab/cat-active.png"
+      },
+      {
+        "pagePath": "pages/posts/list/list",
+        "text": "动态",
+        "iconPath": "images/tab/post.png",
+        "selectedIconPath": "images/tab/post-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "images/tab/profile.png",
+        "selectedIconPath": "images/tab/profile-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于救助申请定位"
+    }
+  },
+  "usingComponents": {}
+}

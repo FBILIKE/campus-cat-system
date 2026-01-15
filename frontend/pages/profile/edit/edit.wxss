@@ -1,0 +1,299 @@
+/* pages/profile/edit/edit.wxss */
+.page-container {
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.navbar {
+  background: white;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30rpx;
+  border-bottom: 1rpx solid #eee;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.nav-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.nav-icon {
+  font-size: 40rpx;
+  color: #3498db;
+}
+
+.nav-left, .nav-right {
+  font-size: 30rpx;
+  color: #3498db;
+  padding: 10rpx;
+}
+
+.save-btn {
+  font-size: 30rpx;
+  color: #3498db;
+}
+
+.save-btn.saving {
+  color: #999;
+}
+
+.content-container {
+  position: fixed;
+  top: 88rpx;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #f5f5f5;
+}
+
+/* pages/profile/edit/edit.wxss */
+/* ... 其他样式保持不变 ... */
+
+/* 🔥 修改：头像编辑区域样式 */
+.avatar-edit-section {
+  background: white;
+  padding: 40rpx 30rpx;
+  text-align: center;
+  margin-bottom: 20rpx;
+}
+
+/* 当前头像显示 - 大图预览 */
+.current-avatar-container {
+  margin-bottom: 40rpx;
+  position: relative;
+}
+
+.avatar-large {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 100rpx;
+  background: #f0f0f0;
+  border: 2rpx solid #eee;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.1);
+}
+
+.avatar-change-hint {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.7);
+  color: white;
+  font-size: 24rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 20rpx;
+  white-space: nowrap;
+  margin-bottom: 10rpx;
+}
+
+/* 头像缩略图区域 - 参考动态图片样式 */
+.avatar-thumbnails {
+  margin: 20rpx 0 30rpx;
+  padding: 0 10rpx;
+}
+
+.thumbnail-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20rpx;
+}
+
+.thumbnail-item {
+  position: relative;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 10rpx;
+  overflow: hidden;
+  border: 2rpx solid #eee;
+  transition: all 0.3s;
+}
+
+.thumbnail-item.active {
+  border-color: #3498db;
+  box-shadow: 0 4rpx 12rpx rgba(52, 152, 219, 0.3);
+}
+
+.thumbnail {
+  width: 100%;
+  height: 100%;
+  background: #f0f0f0;
+}
+
+.remove-btn {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  background: #e74c3c;
+  color: white;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: bold;
+  box-shadow: 0 2rpx 6rpx rgba(0,0,0,0.2);
+}
+
+.remove-btn:active {
+  background: #c0392b;
+}
+
+.default-badge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(52, 152, 219, 0.9);
+  color: white;
+  font-size: 20rpx;
+  padding: 4rpx 0;
+  text-align: center;
+}
+
+/* 头像操作按钮 */
+.avatar-actions {
+  display: flex;
+  gap: 20rpx;
+  justify-content: center;
+  margin-top: 30rpx;
+}
+
+.btn-add-avatar {
+  background: #3498db;
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+  min-width: 180rpx;
+  transition: background 0.3s;
+}
+
+.btn-add-avatar:active {
+  background: #2980b9;
+}
+
+.btn-set-default {
+  background: #2ecc71;
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+  min-width: 180rpx;
+  transition: background 0.3s;
+}
+
+.btn-set-default:active {
+  background: #27ae60;
+}
+
+/* 头像提示信息 */
+.avatar-tips {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 20rpx;
+  line-height: 1.4;
+}
+
+/* 无头像时的提示 */
+.empty-avatar-tip {
+  font-size: 28rpx;
+  color: #aaa;
+  padding: 60rpx 0;
+  background: #f9f9f9;
+  border-radius: 10rpx;
+  margin: 20rpx 0;
+}
+
+.form-section {
+  background: white;
+  padding: 0 30rpx;
+}
+
+.form-item {
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.form-item:last-child {
+  border-bottom: none;
+}
+
+.form-label {
+  font-size: 32rpx;
+  color: #333;
+  margin-bottom: 20rpx;
+  display: block;
+  font-weight: 500;
+}
+
+.form-input {
+  font-size: 32rpx;
+  color: #333;
+  width: 100%;
+  padding: 20rpx 0;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+.form-input::placeholder {
+  color: #ccc;
+  font-size: 30rpx;
+}
+
+/* 修改密码部分样式 */
+.password-section {
+  padding-bottom: 60rpx;
+}
+
+.password-inputs {
+  margin-bottom: 20rpx;
+}
+
+.password-input {
+  padding: 25rpx 0;
+  border-bottom: 1rpx solid #eee;
+}
+
+.password-input:last-child {
+  border-bottom: none;
+}
+
+.password-tip {
+  color: #e74c3c;
+  font-size: 26rpx;
+  margin-bottom: 30rpx;
+  display: block;
+}
+
+.change-password-btn {
+  background: #3498db;
+  color: white;
+  border: none;
+  border-radius: 10rpx;
+  padding: 25rpx 0;
+  font-size: 32rpx;
+  margin-top: 20rpx;
+  transition: background 0.3s;
+}
+
+.change-password-btn:active {
+  background: #2980b9;
+}
+
+.change-password-btn[disabled] {
+  background: #bdc3c7;
+}

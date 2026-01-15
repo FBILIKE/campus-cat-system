@@ -1,0 +1,318 @@
+/* pages/adoption/my-feedback/feedback.wxss */
+
+/* 页面容器 */
+.page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 标题栏 */
+.header {
+  background-color: #ff6b6b;
+  color: white;
+  padding: 20rpx 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.back-btn {
+  font-size: 28rpx;
+  color: white;
+  font-weight: 500;
+}
+
+.title {
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.placeholder {
+  width: 60rpx;
+}
+
+/* 猫咪信息 */
+.cat-info {
+  background-color: white;
+  padding: 30rpx 32rpx;
+  display: flex;
+  align-items: center;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.cat-info .avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+  background-color: #f0f0f0;
+}
+
+.cat-info .name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 内容区域 */
+.content {
+  height: calc(100vh - 160rpx);
+}
+
+/* 反馈列表 */
+.feedback-list {
+  padding: 20rpx;
+}
+
+.feedback-item {
+  background-color: white;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+.feedback-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.feedback-header .month {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.feedback-header .status {
+  font-size: 24rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  background-color: #e6f7ff;
+  color: #1890ff;
+}
+
+.feedback-header .status.submitted {
+  background-color: #f6ffed;
+  color: #52c41a;
+}
+
+/* 反馈内容 */
+.feedback-content {
+  margin-bottom: 20rpx;
+}
+
+.feedback-content .desc {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.6;
+}
+
+/* 反馈底部 */
+.feedback-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.feedback-footer .time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.photos {
+  display: flex;
+  align-items: center;
+}
+
+.photo-count {
+  font-size: 24rpx;
+  color: #1890ff;
+  margin-left: 4rpx;
+}
+
+/* 加载状态 */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 0;
+}
+
+.spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #f0f0f0;
+  border-top-color: #ff6b6b;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 空状态 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 32rpx;
+  text-align: center;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #666;
+  margin-bottom: 16rpx;
+}
+
+.empty-tip {
+  font-size: 26rpx;
+  color: #999;
+  margin-bottom: 40rpx;
+}
+
+.add-btn {
+  background-color: #ff6b6b;
+  color: white;
+  border-radius: 12rpx;
+  padding: 24rpx 48rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border: none;
+}
+
+.add-btn:after {
+  border: none;
+}
+
+/* 没有更多 */
+.no-more {
+  text-align: center;
+  padding: 40rpx 0;
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 底部空间 */
+.bottom-space {
+  height: 40rpx;
+}
+
+/* 响应式调整 */
+@media (max-width: 375px) {
+  .cat-info .avatar {
+    width: 70rpx;
+    height: 70rpx;
+  }
+  
+  .cat-info .name {
+    font-size: 30rpx;
+  }
+  
+  .feedback-item {
+    padding: 24rpx;
+  }
+  
+  .feedback-header .month {
+    font-size: 26rpx;
+  }
+  
+  .feedback-content .desc {
+    font-size: 24rpx;
+  }
+  
+  .add-btn {
+    padding: 20rpx 40rpx;
+    font-size: 26rpx;
+  }
+}
+
+/* 夜间模式适配 */
+@media (prefers-color-scheme: dark) {
+  .page {
+    background-color: #121212;
+  }
+  
+  .cat-info {
+    background-color: #1e1e1e;
+    border-bottom-color: #333;
+  }
+  
+  .cat-info .name {
+    color: #e0e0e0;
+  }
+  
+  .feedback-item {
+    background-color: #1e1e1e;
+    box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.3);
+  }
+  
+  .feedback-header {
+    border-bottom-color: #333;
+  }
+  
+  .feedback-header .month {
+    color: #e0e0e0;
+  }
+  
+  .feedback-header .status {
+    background-color: #1c2b33;
+    color: #4dabf7;
+  }
+  
+  .feedback-header .status.submitted {
+    background-color: #1c2d1c;
+    color: #73d13d;
+  }
+  
+  .feedback-content .desc {
+    color: #999;
+  }
+  
+  .feedback-footer {
+    border-top-color: #333;
+  }
+  
+  .feedback-footer .time {
+    color: #666;
+  }
+  
+  .photo-count {
+    color: #4dabf7;
+  }
+  
+  .empty-text {
+    color: #999;
+  }
+  
+  .empty-tip {
+    color: #666;
+  }
+  
+  .spinner {
+    border-top-color: #ff6b6b;
+  }
+  
+  .loading text {
+    color: #999;
+  }
+}

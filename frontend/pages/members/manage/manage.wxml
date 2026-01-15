@@ -1,0 +1,466 @@
+<!-- pages/members/manage/manage.wxml -->
+<view class="page-container">
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <image class="nav-icon" src="/images/icon-back.png"></image>
+    </view>
+    <text class="nav-title">队员管理</text>
+    <view class="nav-right"></view>
+  </view>
+
+  <!-- 队员信息 -->
+  <view class="member-header" wx:if="{{memberInfo}}">
+    <image 
+      class="member-avatar" 
+      src="{{memberInfo.avatar_url ? memberInfo.avatar_url : '/images/default-avatar.png'}}"
+    ></image>
+    <view class="member-info">
+      <text class="member-name">{{memberInfo.real_name || memberInfo.username}}</text>
+      <view class="member-details">
+        <text class="member-detail">{{memberInfo.department || '未填写院系'}}</text>
+        <text class="member-detail">{{memberInfo.username}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 标签页 -->
+  <view class="tabs">
+    <view 
+      class="tab-item {{currentTab === 'tasks' ? 'active' : ''}}" 
+      data-tab="tasks"
+      bindtap="switchTab"
+    >
+      <text>任务</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'stats' ? 'active' : ''}}" 
+      data-tab="stats"
+      bindtap="switchTab"
+    >
+      <text>统计</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'assignments' ? 'active' : ''}}" 
+      data-tab="assignments"
+      bindtap="switchTab"
+    >
+      <text>分配</text>
+    </view>
+  </view>
+
+  <!-- 任务列表 -->
+  <scroll-view 
+    class="content-container" 
+    scroll-y 
+    enable-back-to-top
+    bindscrolltolower="onReachBottom"
+    wx:if="{{currentTab === 'tasks'}}"
+  >
+    <!-- 分配任务按钮 -->
+    <view class="assign-task-section">
+      <button class="assign-task-btn" bindtap="showTaskModal">
+        <image class="add-icon" src="/images/icon-add.png"></image>
+        <text>分配新任务</text>
+      </button>
+    </view>
+
+    <!-- 任务列表 -->
+    <view class="tasks-list">
+      <view 
+        class="task-card" 
+        wx:for="{{tasks}}" 
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="viewTaskDetail"
+      >
+        <!-- 任务头 -->
+        <view class="task-header">
+          <text class="task-title">{{item.title}}</text>
+          <view class="task-status">
+            <view class="status-badge status-{{item.status}}">
+              {{statusMap[item.status].text}}
+            </view>
+            <view class="priority-badge priority-{{item.priority}}">
+              {{item.priority === 'high' ? '高' : (item.priority === 'medium' ? '中' : '低')}}
+            </view>
+          </view>
+        </view>
+
+        <!-- 任务信息 -->
+        <view class="task-info">
+          <view class="info-item" wx:if="{{item.cat_name}}">
+            <image class="info-icon" src="/images/icon-cat-small.png"></image>
+            <text class="info-text">关联猫咪：{{item.cat_name}}</text>
+          </view>
+          <view class="info-item">
+            <image class="info-icon" src="/images/icon-calendar.png"></image>
+            <text class="info-text deadline {{item.status === 'pending' && item.due_date_text === '已过期' ? 'overdue' : ''}}">
+              截止：{{item.due_date_text || '无截止日期'}}
+            </text>
+          </view>
+          <view class="info-item" wx:if="{{item.completed_at_text}}">
+            <image class="info-icon" src="/images/icon-complete.png"></image>
+            <text class="info-text">完成时间：{{item.completed_at_text}}</text>
+          </view>
+        </view>
+
+        <!-- 任务描述 -->
+        <view class="task-description" wx:if="{{item.description}}">
+          <text class="description-text">{{item.description}}</text>
+        </view>
+
+        <!-- 操作按钮 -->
+        <view class="task-actions" catchtap="stopPropagation">
+          <!-- 取消任务 -->
+          <view 
+            class="action-btn cancel" 
+            wx:if="{{item.status !== 'completed' && item.status !== 'cancelled'}}"
+            data-id="{{item.id}}"
+            data-title="{{item.title}}"
+            catchtap="cancelTask"
+          >
+            取消
+          </view>
+          
+          <!-- 重新分配 -->
+          <view 
+            class="action-btn reassign" 
+            wx:if="{{item.status === 'pending'}}"
+            data-id="{{item.id}}"
+            catchtap="reassignTask"
+          >
+            重分配
+          </view>
+          
+          <!-- 发送提醒 -->
+          <view 
+            class="action-btn remind" 
+            wx:if="{{item.status === 'pending' || item.status === 'in_progress'}}"
+            data-id="{{item.id}}"
+            data-title="{{item.title}}"
+            catchtap="sendReminder"
+          >
+            提醒
+          </view>
+          
+          <!-- 查看详情 -->
+          <view 
+            class="action-btn view" 
+            catchtap="viewTaskDetail"
+            data-id="{{item.id}}"
+          >
+            详情
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-container" wx:if="{{loading}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && tasks.length === 0}}">
+      <image class="empty-icon" src="/images/empty-task.png"></image>
+      <text class="empty-text">暂无任务</text>
+      <text class="empty-desc">点击上方按钮分配新任务</text>
+    </view>
+
+    <!-- 没有更多 -->
+    <view class="no-more" wx:if="{{!loading && !hasMore && tasks.length > 0}}">
+      <text>没有更多任务了</text>
+    </view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+
+  <!-- 统计页面 -->
+  <scroll-view 
+    class="content-container" 
+    scroll-y 
+    enable-back-to-top
+    wx:if="{{currentTab === 'stats'}}"
+  >
+    <!-- 统计卡片 -->
+    <view class="stats-cards">
+      <view class="stat-card">
+        <text class="stat-value">{{stats.totalTasks}}</text>
+        <text class="stat-label">总任务数</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-value">{{stats.completedTasks}}</text>
+        <text class="stat-label">已完成</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-value">{{stats.completionRate}}%</text>
+        <text class="stat-label">完成率</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-value {{stats.overdueTasks > 0 ? 'overdue' : ''}}">{{stats.overdueTasks}}</text>
+        <text class="stat-label">逾期</text>
+      </view>
+    </view>
+
+    <!-- 详细统计 -->
+    <view class="detailed-stats">
+      <view class="stat-section">
+        <text class="section-title">效率统计</text>
+        <view class="stat-item">
+          <text class="item-label">平均完成时间</text>
+          <text class="item-value">{{stats.avgCompletionTime > 0 ? stats.avgCompletionTime + '天' : '暂无数据'}}</text>
+        </view>
+        <view class="stat-item">
+          <text class="item-label">按时完成率</text>
+          <text class="item-value">{{stats.completionRate}}%</text>
+        </view>
+      </view>
+
+      <view class="stat-section">
+        <text class="section-title">任务类型分布</text>
+        <view class="stat-item">
+          <text class="item-label">救助任务</text>
+          <text class="item-value">--</text>
+        </view>
+        <view class="stat-item">
+          <text class="item-label">喂养任务</text>
+          <text class="item-value">--</text>
+        </view>
+        <view class="stat-item">
+          <text class="item-label">医疗任务</text>
+          <text class="item-value">--</text>
+        </view>
+      </view>
+
+      <!-- 查看反馈按钮 -->
+      <view class="feedback-section">
+        <button class="feedback-btn" bindtap="viewMemberFeedbacks">
+          <image class="feedback-icon" src="/images/icon-feedback.png"></image>
+          <text>查看队员反馈记录</text>
+        </button>
+      </view>
+    </view>
+
+    <!-- 底部安全距离 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+
+  <!-- 分配页面 -->
+  <view class="content-container" wx:if="{{currentTab === 'assignments'}}">
+    <!-- 快速分配 -->
+    <view class="quick-assign">
+      <text class="section-title">快速分配任务</text>
+      <view class="quick-options">
+        <view class="quick-option" bindtap="assignQuickTask" data-type="feed">
+          <image class="option-icon" src="/images/icon-feed.png"></image>
+          <text class="option-text">喂养任务</text>
+        </view>
+        <view class="quick-option" bindtap="assignQuickTask" data-type="check">
+          <image class="option-icon" src="/images/icon-check.png"></image>
+          <text class="option-text">检查任务</text>
+        </view>
+        <view class="quick-option" bindtap="assignQuickTask" data-type="followup">
+          <image class="option-icon" src="/images/icon-followup.png"></image>
+          <text class="option-text">跟进任务</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 推荐任务 -->
+    <view class="recommended-tasks">
+      <text class="section-title">推荐任务</text>
+      <view class="task-suggestions">
+        <view class="suggestion-item">
+          <text class="suggestion-title">检查近期救助的猫咪</text>
+          <text class="suggestion-desc">需要跟进已救助猫咪的康复情况</text>
+          <button class="suggestion-btn" size="mini">分配</button>
+        </view>
+        <view class="suggestion-item">
+          <text class="suggestion-title">定期喂养定点猫咪</text>
+          <text class="suggestion-desc">为常出没的猫咪提供食物</text>
+          <button class="suggestion-btn" size="mini">分配</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分配任务弹窗 -->
+  <view class="modal-overlay" wx:if="{{showTaskModal}}" bindtap="hideTaskModal">
+    <view class="modal-content large" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">分配新任务</text>
+        <view class="modal-close" bindtap="hideTaskModal">
+          <image class="close-icon" src="/images/icon-close.png"></image>
+        </view>
+      </view>
+      
+      <scroll-view class="modal-body" scroll-y>
+        <!-- 任务标题 -->
+        <view class="form-item required">
+          <text class="form-label">任务标题</text>
+          <input 
+            class="form-input" 
+            type="text" 
+            placeholder="请输入任务标题"
+            value="{{taskForm.title}}"
+            data-field="title"
+            bindinput="onTaskInputChange"
+            maxlength="50"
+          />
+        </view>
+        
+        <!-- 任务描述 -->
+        <view class="form-item required">
+          <text class="form-label">任务描述</text>
+          <textarea 
+            class="form-textarea" 
+            placeholder="详细描述任务内容和要求"
+            value="{{taskForm.description}}"
+            data-field="description"
+            bindinput="onTaskInputChange"
+            maxlength="500"
+          />
+          <text class="char-count">{{taskForm.description.length}}/500</text>
+        </view>
+        
+        <!-- 任务类型 -->
+        <view class="form-item">
+          <text class="form-label">任务类型</text>
+          <picker 
+            class="form-picker" 
+            range="{{taskTypes}}" 
+            range-key="label"
+            value="{{taskTypes.findIndex(item => item.value === taskForm.task_type)}}"
+            bindchange="onTaskTypeChange"
+          >
+            <view class="picker-content">
+              <text class="picker-text">
+                {{taskTypes.find(item => item.value === taskForm.task_type).label || '请选择'}}
+              </text>
+              <image class="picker-arrow" src="/images/icon-down.png"></image>
+            </view>
+          </picker>
+        </view>
+        
+        <!-- 优先级 -->
+        <view class="form-item">
+          <text class="form-label">优先级</text>
+          <picker 
+            class="form-picker" 
+            range="{{priorityLevels}}" 
+            range-key="label"
+            value="{{priorityLevels.findIndex(item => item.value === taskForm.priority)}}"
+            bindchange="onPriorityChange"
+          >
+            <view class="picker-content">
+              <text class="picker-text">
+                {{priorityLevels.find(item => item.value === taskForm.priority).label || '请选择'}}
+              </text>
+              <image class="picker-arrow" src="/images/icon-down.png"></image>
+            </view>
+          </picker>
+        </view>
+        
+        <!-- 截止日期 -->
+        <view class="form-item">
+          <text class="form-label">截止日期</text>
+          <picker 
+            class="form-picker" 
+            mode="date" 
+            value="{{taskForm.due_date}}"
+            start="{{new Date().toISOString().split('T')[0]}}"
+            bindchange="onDateChange"
+          >
+            <view class="picker-content">
+              <text class="picker-text">
+                {{taskForm.due_date || '请选择截止日期'}}
+              </text>
+              <image class="picker-arrow" src="/images/icon-down.png"></image>
+            </view>
+          </picker>
+        </view>
+        
+        <!-- 关联猫咪 -->
+        <view class="form-item">
+          <text class="form-label">关联猫咪</text>
+          <view class="cat-selector">
+            <view 
+              class="cat-selected" 
+              wx:if="{{selectedCat}}"
+              bindtap="showCatSelector"
+            >
+              <text>{{selectedCat.name}}</text>
+              <view class="remove-btn" catchtap="clearCat">取消</view>
+            </view>
+            <view 
+              class="select-btn" 
+              wx:else
+              bindtap="showCatSelector"
+            >
+              <text>选择关联猫咪</text>
+              <image class="select-icon" src="/images/icon-right.png"></image>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+      
+      <view class="modal-actions">
+        <button 
+          class="modal-btn cancel" 
+          bindtap="hideTaskModal"
+          disabled="{{submittingTask}}"
+        >
+          取消
+        </button>
+        <button 
+          class="modal-btn confirm" 
+          bindtap="assignTask"
+          disabled="{{submittingTask || !taskForm.title.trim() || !taskForm.description.trim()}}"
+          loading="{{submittingTask}}"
+        >
+          {{submittingTask ? '分配中...' : '分配任务'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 选择猫咪弹窗 -->
+  <view 
+    class="modal-overlay {{showCatSelector ? 'show' : ''}}" 
+    bindtap="hideCatSelector"
+  >
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">选择关联猫咪</text>
+        <view class="modal-close" bindtap="hideCatSelector">
+          <image class="close-icon" src="/images/icon-close.png"></image>
+        </view>
+      </view>
+      <scroll-view class="modal-body" scroll-y>
+        <view 
+          class="cat-option" 
+          wx:for="{{cats}}" 
+          wx:key="id"
+          data-cat="{{item}}"
+          bindtap="selectCat"
+        >
+          <image 
+            class="cat-option-avatar" 
+            src="{{item.avatar_url ? item.avatar_url : '/images/default-cat.jpg'}}"
+          ></image>
+          <view class="cat-option-info">
+            <text class="cat-option-name">{{item.name}}</text>
+            <text class="cat-option-status">{{item.location || '位置未知'}}</text>
+          </view>
+        </view>
+        <view class="no-cats" wx:if="{{cats.length === 0}}">
+          <image class="no-cats-icon" src="/images/empty-cat.png"></image>
+          <text class="no-cats-text">暂无猫咪数据</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

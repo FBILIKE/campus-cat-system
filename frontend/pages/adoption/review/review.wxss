@@ -1,0 +1,298 @@
+/* pages/adoption/review/review.wxss */
+.page-container {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 30rpx;
+  background: white;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.nav-left {
+  flex: 1;
+}
+
+.nav-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.nav-right {
+  width: 80rpx;
+}
+
+/* 调试信息 */
+.debug-info {
+  background: #e3f2fd;
+  padding: 15rpx 30rpx;
+  font-size: 24rpx;
+  color: #1976d2;
+  border-bottom: 1rpx solid #bbdefb;
+}
+
+.debug-actions {
+  display: flex;
+  justify-content: center;
+  padding: 20rpx;
+  background: white;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.debug-btn {
+  margin: 0 10rpx;
+  font-size: 24rpx;
+  height: 50rpx;
+  line-height: 50rpx;
+  background: #f5f5f5;
+  border: 1rpx solid #ddd;
+}
+
+/* 标签页 */
+.tabs {
+  display: flex;
+  background: white;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 25rpx 0;
+  font-size: 28rpx;
+  color: #666;
+  position: relative;
+}
+
+.tab-item.active {
+  color: #ff6b6b;
+  font-weight: bold;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80rpx;
+  height: 4rpx;
+  background: #ff6b6b;
+  border-radius: 2rpx;
+}
+
+/* 审核容器 */
+.review-container {
+  height: calc(100vh - 320rpx);
+}
+
+/* 审核卡片 */
+.review-card {
+  background: white;
+  margin: 20rpx 30rpx;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+
+.application-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.cat-avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+}
+
+.application-detail {
+  flex: 1;
+}
+
+.cat-name {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.applicant {
+  display: block;
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 5rpx;
+}
+
+.application-time {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+}
+
+.status-badge {
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  color: white;
+  font-weight: 500;
+}
+
+.application-content {
+  background: #f9f9f9;
+  padding: 20rpx;
+  border-radius: 10rpx;
+  margin-bottom: 20rpx;
+}
+
+.content-label {
+  font-size: 26rpx;
+  color: #666;
+  font-weight: 500;
+}
+
+.content-text {
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+  margin-top: 10rpx;
+  line-height: 1.4;
+}
+
+/* 证明材料 */
+.proof-preview {
+  margin-bottom: 20rpx;
+}
+
+.proof-label {
+  font-size: 26rpx;
+  color: #666;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.proof-images {
+  display: flex;
+  align-items: center;
+}
+
+.proof-image {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 10rpx;
+  margin-right: 10rpx;
+}
+
+.image-count {
+  font-size: 24rpx;
+  color: #999;
+  margin-left: 10rpx;
+}
+
+/* 操作按钮 */
+.review-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.action-btn {
+  padding: 12rpx 30rpx;
+  border-radius: 25rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  margin-left: 20rpx;
+  cursor: pointer;
+}
+
+.action-btn.start {
+  background: #ff9800;
+  color: white;
+}
+
+.action-btn.approve {
+  background: #4CAF50;
+  color: white;
+}
+
+.action-btn.reject {
+  background: #f44336;
+  color: white;
+}
+
+.action-btn.view {
+  background: #f5f5f5;
+  color: #666;
+  border: 1rpx solid #ddd;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #f3f3f3;
+  border-top: 4rpx solid #ff6b6b;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 150rpx 30rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 30rpx;
+  opacity: 0.3;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #999;
+  margin-bottom: 15rpx;
+}
+
+.empty-desc {
+  font-size: 26rpx;
+  color: #ccc;
+}
+
+/* 底部安全距离 */
+.safe-bottom {
+  height: 60rpx;
+}
